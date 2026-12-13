@@ -43,15 +43,15 @@ def test_dashboard_overview(boss_client):
     r = boss_client.get("/api/v1/dashboard/overview")
     assert r.status_code == 200
     data = r.json()
-    assert data["registered_agents"] == 14
-    assert data["active_agents"] == 10
+    assert data["registered_agents"] == 23
+    assert data["active_agents"] == 19
 
 
 def test_agent_registry(boss_client):
     r = boss_client.get("/api/v1/agents")
     assert r.status_code == 200
     agents = r.json()
-    assert len(agents) == 14
+    assert len(agents) == 23
     keys = {a["agent_key"]: a["status"] for a in agents}
     assert keys["manager"] == "ACTIVE"
     assert keys["researcher"] == "ACTIVE"
