@@ -17,7 +17,7 @@ AGENT_KEY_MAP = {
     "analytics": "analytics",
 }
 
-IMPLEMENTED_AGENTS = {"manager"}
+IMPLEMENTED_AGENTS = {"manager", "researcher"}
 
 
 def get_agent_by_key(db: Session, workspace_id: str, key: str):

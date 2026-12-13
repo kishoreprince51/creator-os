@@ -44,7 +44,7 @@ def test_dashboard_overview(boss_client):
     assert r.status_code == 200
     data = r.json()
     assert data["registered_agents"] == 9
-    assert data["active_agents"] == 1
+    assert data["active_agents"] == 2
 
 
 def test_agent_registry(boss_client):
@@ -54,7 +54,7 @@ def test_agent_registry(boss_client):
     assert len(agents) == 9
     keys = {a["agent_key"]: a["status"] for a in agents}
     assert keys["manager"] == "ACTIVE"
-    assert keys["researcher"] == "INACTIVE"
+    assert keys["researcher"] == "ACTIVE"
 
 
 def test_manager_planning_blocked(boss_client):
@@ -63,9 +63,12 @@ def test_manager_planning_blocked(boss_client):
     data = r.json()
     assert data["status"] == "SUCCEEDED"
     assert len(data["subtasks"]) == 3
+    research_st = [s for s in data["subtasks"] if s["task_type"] == "RESEARCH"][0]
+    assert research_st["status"] == "QUEUED"
     for s in data["subtasks"]:
-        assert s["status"] == "BLOCKED"
-        assert s["error_code"] == "NOT_IMPLEMENTED"
+        if s["task_type"] != "RESEARCH":
+            assert s["status"] == "BLOCKED"
+            assert s["error_code"] == "NOT_IMPLEMENTED"
 
 
 def test_task_create_idempotency(boss_client):

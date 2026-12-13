@@ -15,6 +15,7 @@ const nav = [
   { href: "/budget", label: "Budget" },
   { href: "/settings", label: "Settings" },
   { href: "/manager", label: "Manager" },
+  { href: "/research", label: "Research" },
 ];
 
 export default function AppLayout({ children }: { children: ReactNode }) {

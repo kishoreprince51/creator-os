@@ -101,5 +101,19 @@ export const api = {
   manager: {
     instruct: (instruction: string, project_id?: string) =>
       request<any>("/manager/instructions", { method: "POST", body: JSON.stringify({ instruction, project_id }) }),
+    research: (topic: string, days?: number) =>
+      request<any>("/manager/research", { method: "POST", body: JSON.stringify({ topic, days }) }),
+  },
+  research: {
+    runs: () => request<any>("/research/runs"),
+    createRun: (body: any) => request<any>("/research/runs", { method: "POST", body: JSON.stringify(body) }),
+    getRun: (id: string) => request<any>(`/research/runs/${id}`),
+    githubSearch: (q: string, days?: number) => request<any>(`/research/github/search?q=${encodeURIComponent(q)}&days=${days || 30}`),
+    modelsSearch: (q: string) => request<any>(`/research/models/search?q=${encodeURIComponent(q)}`),
+    papersSearch: (q: string) => request<any>(`/research/papers/search?q=${encodeURIComponent(q)}`),
+    findings: () => request<any>("/research/findings"),
+    reports: () => request<any>("/research/reports"),
+    sources: () => request<any>("/research/sources"),
+    testSource: (id: string) => request<any>(`/research/sources/${id}/test`, { method: "POST" }),
   },
 };

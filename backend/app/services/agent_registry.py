@@ -4,7 +4,7 @@ from app.models.base import new_uuid
 
 AGENT_DEFINITIONS = [
     ("manager", "Manager Agent", "Central coordinator and delegation", "1.0.0", ["plan", "delegate", "track", "retry", "escalate", "approve_request"], ["manage_tasks", "manage_agents"], "ACTIVE"),
-    ("researcher", "Researcher Agent", "Research and discovery", "1.0.0", ["research", "discover"], ["research"], "INACTIVE"),
+    ("researcher", "Researcher Agent", "Research and discovery", "1.0.0", ["research", "discover", "github_search", "model_discovery", "paper_search"], ["research"], "ACTIVE"),
     ("media_ingestion", "Media Ingestion Agent", "Upload and asset ingestion", "1.0.0", ["ingest", "upload"], ["media"], "INACTIVE"),
     ("video_analysis", "Video Analysis Agent", "Transcription and video understanding", "1.0.0", ["transcribe", "analyze"], ["video_analysis"], "INACTIVE"),
     ("video_creator", "Video Creator Agent", "Scripts and video generation", "1.0.0", ["script", "generate"], ["video_creation"], "INACTIVE"),

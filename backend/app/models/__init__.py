@@ -5,6 +5,7 @@ from app.models.agent import Agent, AgentCapability, AgentPermission, AgentRun
 from app.models.task import Task, TaskEvent, task_dependencies
 from app.models.approval import Approval
 from app.models.misc import Notification, IntegrationConnection, BudgetPolicy, CostRecord, AuditLog, SystemSetting
+from app.models.research import (ResearchSource, ResearchRun, ResearchQuery, ResearchFinding, Repository, RepositoryEvaluation, ModelCatalog, ResearchReport, ResearchEvidence, SourcePermission)
 
 __all__ = [
     "Base", "GUID", "new_uuid", "TimestampMixin", "utcnow",
