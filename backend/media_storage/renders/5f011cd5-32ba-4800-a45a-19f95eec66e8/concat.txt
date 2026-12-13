@@ -1,0 +1,2 @@
+file 'C:/Users/maste/.config/freebuff-desktop/local-projects/9ee60234-c672-4ae8-b9af-0b3da0be999c/backend/media_storage/workspaces/ef92e7c9-a601-49ec-abc6-28b45ee083db/projects/none/originals/45870f42-db2d-468e-b4e8-be016768aa34.mp4'
+duration 2.0

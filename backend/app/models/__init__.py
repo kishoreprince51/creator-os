@@ -9,6 +9,7 @@ from app.models.research import (ResearchSource, ResearchRun, ResearchQuery, Res
 from app.models.media import (MediaAsset, MediaStream, MediaProcessingRun, MediaDerivative, Transcript, TranscriptSegment, MediaFrame, MediaScene, MediaAnalysis, MediaRights, MediaCollection)
 from app.models.creator import (CreativeProject, CreativeBrief, Script, Storyboard, StoryboardScene, CreativeProfile, GenerationProvider, GenerationModel, GenerationJob, GeneratedAsset, VoiceProfile, AudioGenerationJob, CreativeApproval, GenerationCostRecord)
 from app.models.editor import (EditingProject, Timeline, TimelineTrack, TimelineClip, TimelineTransition, TimelineTextOverlay, TimelineSubtitle, TimelineAudioSettings, RenderJob, RenderPreset, RenderOutput, RenderQAReport, EditingHistory)
+from app.models.compliance import (RightsHolder, LicenseRegistry, AssetRightsRecord, AssetPermissionGrant, ConsentRecord, PolicyRegistry, ComplianceRule, ComplianceAssessment, ComplianceFinding, DisclosureRecord, AssetLineage, ContentPassport, ProvenanceSignature, SimilarityAssessment, ComplianceOverride, LegalReviewCase, PolicyChangeHistory)
 
 __all__ = [
     "Base", "GUID", "new_uuid", "TimestampMixin", "utcnow",
