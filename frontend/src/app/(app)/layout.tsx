@@ -23,6 +23,7 @@ const nav = [
   { href: "/safety", label: "Safety" },
   { href: "/models", label: "Models" },
   { href: "/scripts", label: "Scripts" },
+  { href: "/production", label: "Production" },
 ];
 
 export default function AppLayout({ children }: { children: ReactNode }) {

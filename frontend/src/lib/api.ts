@@ -135,6 +135,18 @@ export const api = {
     sfx: () => request<any>("/creator/sound-effects/generate", { method: "POST" }),
     package: (id: string) => request<any>(`/creator/projects/${id}/package`),
   },
+  production: {
+    projects: () => request<any>("/production/projects"),
+    createProject: (body: any) => request<any>("/production/projects", { method: "POST", body: JSON.stringify(body) }),
+    getProject: (id: string) => request<any>(`/production/projects/${id}`),
+    plan: (id: string, body: any) => request<any>(`/production/projects/${id}/plan`, { method: "POST", body: JSON.stringify(body) }),
+    scenes: (id: string) => request<any>(`/production/projects/${id}/scenes`),
+    compile: (sid: string) => request<any>(`/production/scenes/${sid}/compile`, { method: "POST" }),
+    generate: (sid: string, body: any) => request<any>(`/production/scenes/${sid}/generate`, { method: "POST", body: JSON.stringify(body) }),
+    voice: (sid: string, body: any) => request<any>(`/production/voice/generate?sid=${sid}`, { method: "POST", body: JSON.stringify(body) }),
+    reviews: () => request<any>("/production/reviews"),
+    handover: (id: string) => request<any>(`/production/projects/${id}/handover`, { method: "POST" }),
+  },
   scripts: {
     createBrief: (body: any) => request<any>("/scripts/briefs", { method: "POST", body: JSON.stringify(body) }),
     listBriefs: () => request<any>("/scripts/briefs"),

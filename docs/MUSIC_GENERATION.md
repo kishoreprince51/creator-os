@@ -1,3 +1,3 @@
 # Music Generation
 
-No provider configured. Endpoint returns NOT_CONFIGURED.
+Status: NOT_CONFIGURED. No music provider configured.
