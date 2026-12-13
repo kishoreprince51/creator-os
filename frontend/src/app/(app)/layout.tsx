@@ -28,6 +28,7 @@ const nav = [
   { href: "/authenticity", label: "Authenticity" },
   { href: "/releases", label: "Releases" },
   { href: "/publishing", label: "Publishing" },
+  { href: "/analytics", label: "Analytics" },
 ];
 
 export default function AppLayout({ children }: { children: ReactNode }) {
