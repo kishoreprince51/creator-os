@@ -15,4 +15,4 @@ frontend/test-results/
 
 # Misc
 .DS_Store
-*.log
+*.logmedia_storage/
