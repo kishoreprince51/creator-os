@@ -17,3 +17,4 @@ pytest-asyncio==1.4.1
 pytest-cov==7.1.0
 python-multipart==0.0.20
 c2pa-python==0.39.1
+cryptography==46.0.7

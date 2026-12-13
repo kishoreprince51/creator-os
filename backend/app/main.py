@@ -7,7 +7,7 @@ from app.config import settings
 from app.database import engine, Base, SessionLocal
 from app.models import *  # noqa
 from app.services.bootstrap import bootstrap
-from app.routers import auth, dashboard, projects, agents, tasks, approvals, notifications, audit, integrations, budget, settings as settings_router, manager, research, media, creator, editor, compliance, safety, model_intelligence, script_intelligence, production, assembly, provenance, moderation, release
+from app.routers import auth, dashboard, projects, agents, tasks, approvals, notifications, audit, integrations, budget, settings as settings_router, manager, research, media, creator, editor, compliance, safety, model_intelligence, script_intelligence, production, assembly, provenance, moderation, release, publishing
 
 app = FastAPI(title=settings.APP_NAME, version="1.0.0")
 
@@ -57,6 +57,7 @@ app.include_router(assembly.router, prefix=API)
 app.include_router(provenance.router, prefix=API)
 app.include_router(moderation.router, prefix=API)
 app.include_router(release.router, prefix=API)
+app.include_router(publishing.router, prefix=API)
 
 
 @app.on_event("startup")

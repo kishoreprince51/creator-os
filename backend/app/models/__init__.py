@@ -17,6 +17,7 @@ from app.models.production import (ProductionProject, ProductionScene, Generatio
 from app.models.assembly import (TimelineAssemblyJob, TimelineAssetMapping, TimelineSyncReport, AudioMixProfile, PlatformExportProfile, RenderPlan, ProductionRenderJob, RenderJobEvent, ProductionRenderQAReport, ExportVariant, DeliveryPackage, DeliveryPackageAsset)
 from app.models.provenance import (PassportVersion, AssetHashRecord, AssetLineageNode, AssetLineageEdge, C2PAManifest, C2PASigner, C2PAVerificationRun, C2PAIngredient, SigningOperation, ProvenanceEvent, VerificationReport, KeyRotationEvent)
 from app.models.release import (ReleaseClearanceRun, ReleaseClearanceItem, ReleaseClearanceDecision, ReleaseClearanceDependency, ReleaseClearanceInvalidation, DestinationClearanceResult, DestinationAccountEligibility, ReleaseApproval, ReleaseException, ReleaseEvidencePackage, ReleaseEvidenceItem, ReleaseAuthorization, ReleaseAuditEvent)
+from app.models.publishing import (PlatformAccount, EncryptedPlatformCredential, OAuthAuthorizationSession, PublishingCampaign, PublishingCampaignDestination, PublishingJob, PublishingJobEvent, PublishingUploadSession, PublishingMetadataSnapshot, PublishingSchedule, PublishingPlatformResult, PublishingVerificationRun, PublishingAuditEvent)
 
 __all__ = [
     "Base", "GUID", "new_uuid", "TimestampMixin", "utcnow",
