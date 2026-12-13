@@ -135,6 +135,16 @@ export const api = {
     sfx: () => request<any>("/creator/sound-effects/generate", { method: "POST" }),
     package: (id: string) => request<any>(`/creator/projects/${id}/package`),
   },
+  assembly: {
+    assemble: (pid: string) => request<any>(`/production/${pid}/assemble-timeline`, { method: "POST" }),
+    status: (pid: string) => request<any>(`/production/${pid}/assembly-status`),
+    mappings: (pid: string) => request<any>(`/production/${pid}/timeline-mappings`),
+    exportProfiles: () => request<any>("/export-profiles"),
+    render: (body: any) => request<any>("/render/jobs", { method: "POST", body: JSON.stringify(body) }),
+    qa: (jid: string) => request<any>(`/render/${jid}/qa`, { method: "POST" }),
+    delivery: (pid: string) => request<any>(`/production/${pid}/delivery-package`, { method: "POST" }),
+    variants: (pid: string) => request<any>(`/production/${pid}/variants`),
+  },
   production: {
     projects: () => request<any>("/production/projects"),
     createProject: (body: any) => request<any>("/production/projects", { method: "POST", body: JSON.stringify(body) }),

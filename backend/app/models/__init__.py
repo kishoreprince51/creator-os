@@ -14,6 +14,7 @@ from app.models.safety import (SafetyPolicyRegistry, SafetyRule, SafetyAssessmen
 from app.models.model_intelligence import (AIModel, AIModelLicense, AIProvider, ProviderModelSupport, ProviderTermsHistory, ModelBenchmark, BenchmarkDataset, ModelRoutingProfile, ModelRoutingDecision, AIGenerationJob, ProviderUsageRecord, ProviderHealthRecord, HardwareProfile, ModelResourceCompatibility, ModelDiscoveryRecord)
 from app.models.script_intelligence import (CreativeBrief, ResearchPlan, ScriptSource, EvidenceRecord, ResearchClaim, ClaimEvidenceLink, ClaimConflict, ScriptDocument, ScriptScene, ScriptSceneClaim, ScriptCitation, FactCheckRun, FactCheckFinding, EditorialEvaluation, ScriptApproval, ScriptRevisionHistory)
 from app.models.production import (ProductionProject, ProductionScene, GenerationSpec, ProductionGenerationJob, GenerationJobEvent, ProductionAsset, CharacterProfile, ContinuityAssessment, AudioProductionAsset, GenerationApproval, ProductionHandoverRecord)
+from app.models.assembly import (TimelineAssemblyJob, TimelineAssetMapping, TimelineSyncReport, AudioMixProfile, PlatformExportProfile, RenderPlan, ProductionRenderJob, RenderJobEvent, ProductionRenderQAReport, ExportVariant, DeliveryPackage, DeliveryPackageAsset)
 
 __all__ = [
     "Base", "GUID", "new_uuid", "TimestampMixin", "utcnow",
