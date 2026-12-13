@@ -5,7 +5,8 @@ from typing import Optional, List
 
 from app.database import get_db
 from app.deps import get_workspace_id, require_boss
-from app.models import CreativeProject, CreativeBrief, Script, Storyboard, StoryboardScene, GenerationJob, GeneratedAsset, AudioGenerationJob, GenerationProvider, GenerationModel, VoiceProfile
+from app.models import CreativeProject, Script, Storyboard, StoryboardScene, GenerationJob, GeneratedAsset, AudioGenerationJob, GenerationProvider, GenerationModel, VoiceProfile
+from app.models.creator import CreativeBrief
 from app.services.creator import (
     create_project, generate_brief, approve_brief, generate_script, generate_storyboard,
     create_generation_job, create_voiceover_job, production_package, seed_creator_models,

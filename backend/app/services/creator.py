@@ -4,10 +4,11 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from app.models import (
-    CreativeProject, CreativeBrief, Script, Storyboard, StoryboardScene,
+    CreativeProject, Script, Storyboard, StoryboardScene,
     GenerationProvider, GenerationModel, GenerationJob, GeneratedAsset,
     AudioGenerationJob, CreativeApproval, CreativeProfile, VoiceProfile,
 )
+from app.models.creator import CreativeBrief
 from app.models.base import new_uuid
 from app.services.llm_service import generate_json, generate
 from app.services.voiceover_service import generate as vo_generate, health_check as vo_health

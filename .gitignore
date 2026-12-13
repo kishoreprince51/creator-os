@@ -15,4 +15,7 @@ frontend/test-results/
 
 # Misc
 .DS_Store
-*.logmedia_storage/
+*.log
+media_storage/
+
+**/var/signing/
