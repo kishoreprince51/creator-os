@@ -11,6 +11,7 @@ from app.models.creator import (CreativeProject, CreativeBrief, Script, Storyboa
 from app.models.editor import (EditingProject, Timeline, TimelineTrack, TimelineClip, TimelineTransition, TimelineTextOverlay, TimelineSubtitle, TimelineAudioSettings, RenderJob, RenderPreset, RenderOutput, RenderQAReport, EditingHistory)
 from app.models.compliance import (RightsHolder, LicenseRegistry, AssetRightsRecord, AssetPermissionGrant, ConsentRecord, PolicyRegistry, ComplianceRule, ComplianceAssessment, ComplianceFinding, DisclosureRecord, AssetLineage, ContentPassport, ProvenanceSignature, SimilarityAssessment, ComplianceOverride, LegalReviewCase, PolicyChangeHistory)
 from app.models.safety import (SafetyPolicyRegistry, SafetyRule, SafetyAssessment, SafetyFinding, SafetyIncident, SafetyQuarantine, SafetyReview, SafetyRemediation, SafetyGateEvent, SafetyModelRegistry)
+from app.models.model_intelligence import (AIModel, AIModelLicense, AIProvider, ProviderModelSupport, ProviderTermsHistory, ModelBenchmark, BenchmarkDataset, ModelRoutingProfile, ModelRoutingDecision, AIGenerationJob, ProviderUsageRecord, ProviderHealthRecord, HardwareProfile, ModelResourceCompatibility, ModelDiscoveryRecord)
 
 __all__ = [
     "Base", "GUID", "new_uuid", "TimestampMixin", "utcnow",
