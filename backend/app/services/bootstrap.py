@@ -4,6 +4,7 @@ from app.models.base import new_uuid
 from app.utils.security import hash_password
 from app.config import settings
 from app.services.agent_registry import seed_agents
+from app.services.creator import seed_creator_models
 
 
 def bootstrap(db: Session):
@@ -43,4 +44,5 @@ def bootstrap(db: Session):
             db.execute(workspace_members.insert().values(user_id=user.id, workspace_id=ws.id))
             db.commit()
     seed_agents(db, str(ws.id))
+    seed_creator_models(db, str(ws.id))
     return user, ws

@@ -7,6 +7,7 @@ from app.models.approval import Approval
 from app.models.misc import Notification, IntegrationConnection, BudgetPolicy, CostRecord, AuditLog, SystemSetting
 from app.models.research import (ResearchSource, ResearchRun, ResearchQuery, ResearchFinding, Repository, RepositoryEvaluation, ModelCatalog, ResearchReport, ResearchEvidence, SourcePermission)
 from app.models.media import (MediaAsset, MediaStream, MediaProcessingRun, MediaDerivative, Transcript, TranscriptSegment, MediaFrame, MediaScene, MediaAnalysis, MediaRights, MediaCollection)
+from app.models.creator import (CreativeProject, CreativeBrief, Script, Storyboard, StoryboardScene, CreativeProfile, GenerationProvider, GenerationModel, GenerationJob, GeneratedAsset, VoiceProfile, AudioGenerationJob, CreativeApproval, GenerationCostRecord)
 
 __all__ = [
     "Base", "GUID", "new_uuid", "TimestampMixin", "utcnow",

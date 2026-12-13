@@ -17,6 +17,7 @@ const nav = [
   { href: "/manager", label: "Manager" },
   { href: "/research", label: "Research" },
   { href: "/media", label: "Media" },
+  { href: "/creator", label: "Creator" },
 ];
 
 export default function AppLayout({ children }: { children: ReactNode }) {
