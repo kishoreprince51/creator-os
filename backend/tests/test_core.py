@@ -62,11 +62,15 @@ def test_manager_planning_blocked(boss_client):
     assert r.status_code == 200
     data = r.json()
     assert data["status"] == "SUCCEEDED"
-    assert len(data["subtasks"]) == 3
+    # Phase 12 added a content-safety moderation gate subtask (MODERATION_CHECK),
+    # so a research+video+publish instruction now yields 4 subtasks.
+    assert len(data["subtasks"]) == 4
     research_st = [s for s in data["subtasks"] if s["task_type"] == "RESEARCH"][0]
     assert research_st["status"] == "QUEUED"
+    moderation_st = [s for s in data["subtasks"] if s["task_type"] == "MODERATION_CHECK"][0]
+    assert moderation_st["status"] == "QUEUED"
     for s in data["subtasks"]:
-        if s["task_type"] != "RESEARCH":
+        if s["task_type"] in ("VIDEO_CREATION", "PUBLISH"):
             assert s["status"] == "BLOCKED"
             assert s["error_code"] == "NOT_IMPLEMENTED"
 

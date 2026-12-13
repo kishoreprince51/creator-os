@@ -1,15 +1,32 @@
 import uuid
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.config import settings
+from app.config import settings, startup_errors
 from app.database import engine, Base, SessionLocal
 from app.models import *  # noqa
 from app.services.bootstrap import bootstrap
 from app.routers import auth, dashboard, projects, agents, tasks, approvals, notifications, audit, integrations, budget, settings as settings_router, manager, research, media, creator, editor, compliance, safety, model_intelligence, script_intelligence, production, assembly, provenance, moderation, release, publishing, analytics
 
-app = FastAPI(title=settings.APP_NAME, version="1.0.0")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # validate configuration
+    if startup_errors:
+        import logging
+        logging.warning("Configuration warnings: %s", startup_errors)
+    Base.metadata.create_all(bind=engine)
+    db = SessionLocal()
+    try:
+        bootstrap(db)
+    finally:
+        db.close()
+    yield
+
+
+app = FastAPI(title=settings.APP_NAME, version="1.0.0", lifespan=lifespan)
 
 # CORS
 app.add_middleware(
@@ -59,17 +76,7 @@ app.include_router(moderation.router, prefix=API)
 app.include_router(release.router, prefix=API)
 app.include_router(publishing.router, prefix=API)
 app.include_router(analytics.router, prefix=API)
-app.include_router(analytics.router, prefix=API)
 
-
-@app.on_event("startup")
-def on_startup():
-    Base.metadata.create_all(bind=engine)
-    db = SessionLocal()
-    try:
-        bootstrap(db)
-    finally:
-        db.close()
 
 
 @app.get("/health")
