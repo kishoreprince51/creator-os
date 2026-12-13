@@ -1,5 +1,5 @@
 # Test Report
 
-Backend: `cd backend && pytest -q` -> 17 passed.
+Backend: `cd backend && pytest -q` -> 20 passed (with PATH including ffmpeg).
 Frontend build: `cd frontend && npm run build` -> success.
-Playwright: `cd frontend && npx playwright test` -> 2 passed.
+Phase 3 media tests: 3 passed.

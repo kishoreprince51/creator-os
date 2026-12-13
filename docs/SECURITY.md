@@ -1,6 +1,8 @@
-# Security (Phase 2 additions)
+# Security (Phase 3)
 
-- SSRF: allowlisted connector URLs; repository identifiers validated.
-- Prompt injection: retrieved content treated as data, not instructions.
-- Credentials stored server-side via env; never sent to model.
-- Workspace isolation enforced on all endpoints.
+- Secure upload validation (size, extension, MIME).
+- Workspace isolation.
+- Safe FFmpeg argument arrays and timeouts.
+- Soft delete; no raw path exposure.
+- Audit of processing runs.
+- No DRM bypass.

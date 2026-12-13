@@ -44,7 +44,7 @@ def test_dashboard_overview(boss_client):
     assert r.status_code == 200
     data = r.json()
     assert data["registered_agents"] == 9
-    assert data["active_agents"] == 2
+    assert data["active_agents"] == 4
 
 
 def test_agent_registry(boss_client):

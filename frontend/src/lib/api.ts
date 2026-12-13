@@ -116,4 +116,27 @@ export const api = {
     sources: () => request<any>("/research/sources"),
     testSource: (id: string) => request<any>(`/research/sources/${id}/test`, { method: "POST" }),
   },
+  media: {
+    list: (project_id?: string) => request<any>(`/media${project_id ? `?project_id=${project_id}` : ""}`),
+    get: (id: string) => request<any>(`/media/${id}`),
+    upload: async (file: File, project_id?: string) => {
+      const fd = new FormData();
+      fd.append("file", file);
+      if (project_id) fd.append("project_id", project_id);
+      const res = await fetch(`${API_BASE}/media/upload`, { method: "POST", body: fd, credentials: "include" });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    },
+    process: (id: string, body?: any) => request<any>(`/media/${id}/process`, { method: "POST", body: JSON.stringify(body || {}) }),
+    processing: (id: string) => request<any>(`/media/${id}/processing`),
+    metadata: (id: string) => request<any>(`/media/${id}/metadata`),
+    transcript: (id: string) => request<any>(`/media/${id}/transcript`),
+    exportTranscript: (id: string, format: string) => `${API_BASE}/media/${id}/transcript/export?format=${format}`,
+    frames: (id: string) => request<any>(`/media/${id}/frames`),
+    extractFrames: (id: string, body?: any) => request<any>(`/media/${id}/frames/extract`, { method: "POST", body: JSON.stringify(body || {}) }),
+    scenes: (id: string) => request<any>(`/media/${id}/scenes`),
+    analysis: (id: string) => request<any>(`/media/${id}/analysis`),
+    analyze: (id: string, body?: any) => request<any>(`/media/${id}/analyze`, { method: "POST", body: JSON.stringify(body || {}) }),
+    rights: (id: string) => request<any>(`/media/${id}/rights`),
+  },
 };

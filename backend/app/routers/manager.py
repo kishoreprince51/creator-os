@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from typing import Optional
@@ -20,6 +20,13 @@ class ResearchRequest(BaseModel):
     topic: str
     days: int = 30
     research_type: str = "github_research"
+    project_id: Optional[str] = None
+
+
+class MediaAnalysisRequest(BaseModel):
+    asset_id: str
+    operations: Optional[list] = None
+    options: Optional[dict] = None
     project_id: Optional[str] = None
 
 
@@ -54,3 +61,30 @@ def manager_research(payload: ResearchRequest, db: Session = Depends(get_db), wo
     task.output_payload = {"run_id": str(run.id)}
     db.commit()
     return {"task_id": str(task.id), "run_id": str(run.id), "status": run.status, "summary": run.summary}
+
+
+@router.post("/media/analyze")
+def manager_media_analyze(payload: MediaAnalysisRequest, db: Session = Depends(get_db), workspace_id: str = Depends(get_workspace_id), current_user=Depends(require_boss)):
+    from app.models import Task, Agent, MediaAsset
+    from app.models.base import new_uuid
+    from app.services.media_service import run_full_pipeline
+    agent = db.query(Agent).filter(Agent.workspace_id == workspace_id, Agent.agent_key == "video_analysis").first()
+    asset = db.query(MediaAsset).filter(MediaAsset.id == payload.asset_id, MediaAsset.workspace_id == workspace_id).first()
+    if not asset:
+        raise HTTPException(status_code=404, detail="asset not found")
+    task = Task(
+        id=new_uuid(), workspace_id=workspace_id, project_id=payload.project_id or asset.project_id,
+        agent_id=agent.id if agent else None, task_type="VIDEO_ANALYSIS",
+        title=f"Analyze media: {asset.original_filename}", description="media analysis",
+        input_payload={"asset_id": payload.asset_id, "operations": payload.operations},
+        status="RUNNING", priority=5,
+    )
+    db.add(task); db.commit(); db.refresh(task)
+    ops = payload.operations or ["metadata", "audio_extraction", "transcription", "frame_extraction", "scene_detection", "video_analysis", "audio_analysis"]
+    result = run_full_pipeline(asset, db, ops, payload.options or {})
+    task.status = "SUCCEEDED" if not result["errors"] else "PARTIAL"
+    from datetime import datetime, timezone
+    task.completed_at = datetime.now(timezone.utc)
+    task.output_payload = result
+    db.commit()
+    return {"task_id": str(task.id), "asset_id": payload.asset_id, "status": result["status"], "results": result["results"], "errors": result["errors"]}
