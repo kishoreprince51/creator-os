@@ -8,6 +8,7 @@ from app.models.misc import Notification, IntegrationConnection, BudgetPolicy, C
 from app.models.research import (ResearchSource, ResearchRun, ResearchQuery, ResearchFinding, Repository, RepositoryEvaluation, ModelCatalog, ResearchReport, ResearchEvidence, SourcePermission)
 from app.models.media import (MediaAsset, MediaStream, MediaProcessingRun, MediaDerivative, Transcript, TranscriptSegment, MediaFrame, MediaScene, MediaAnalysis, MediaRights, MediaCollection)
 from app.models.creator import (CreativeProject, CreativeBrief, Script, Storyboard, StoryboardScene, CreativeProfile, GenerationProvider, GenerationModel, GenerationJob, GeneratedAsset, VoiceProfile, AudioGenerationJob, CreativeApproval, GenerationCostRecord)
+from app.models.editor import (EditingProject, Timeline, TimelineTrack, TimelineClip, TimelineTransition, TimelineTextOverlay, TimelineSubtitle, TimelineAudioSettings, RenderJob, RenderPreset, RenderOutput, RenderQAReport, EditingHistory)
 
 __all__ = [
     "Base", "GUID", "new_uuid", "TimestampMixin", "utcnow",
