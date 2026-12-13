@@ -1,0 +1,82 @@
+import uuid
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from app.config import settings
+from app.database import engine, Base, SessionLocal
+from app.models import *  # noqa
+from app.services.bootstrap import bootstrap
+from app.routers import auth, dashboard, projects, agents, tasks, approvals, notifications, audit, integrations, budget, settings as settings_router, manager
+
+app = FastAPI(title=settings.APP_NAME, version="1.0.0")
+
+# CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins_list,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.middleware("http")
+async def request_id_middleware(request: Request, call_next):
+    rid = str(uuid.uuid4())
+    request.state.request_id = rid
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = rid
+    return response
+
+
+# Include routers
+API = settings.API_V1_PREFIX
+app.include_router(auth.router, prefix=API)
+app.include_router(dashboard.router, prefix=API)
+app.include_router(projects.router, prefix=API)
+app.include_router(agents.router, prefix=API)
+app.include_router(tasks.router, prefix=API)
+app.include_router(approvals.router, prefix=API)
+app.include_router(notifications.router, prefix=API)
+app.include_router(audit.router, prefix=API)
+app.include_router(integrations.router, prefix=API)
+app.include_router(budget.router, prefix=API)
+app.include_router(settings_router.router, prefix=API)
+app.include_router(manager.router, prefix=API)
+
+
+@app.on_event("startup")
+def on_startup():
+    Base.metadata.create_all(bind=engine)
+    db = SessionLocal()
+    try:
+        bootstrap(db)
+    finally:
+        db.close()
+
+
+@app.get("/health")
+def health_root():
+    return {"status": "ok"}
+
+
+@app.get("/ready")
+def ready():
+    from app.services.redis_health import redis_available
+    from sqlalchemy import text
+    db_ok = False
+    try:
+        with engine.connect() as c:
+            c.execute(text("SELECT 1"))
+        db_ok = True
+    except Exception:
+        db_ok = False
+    redis_ok = redis_available()
+    status = "ready" if db_ok else "not_ready"
+    return {"status": status, "database": db_ok, "redis": redis_ok}
+
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    return JSONResponse(status_code=500, content={"detail": "Internal server error", "request_id": getattr(request.state, "request_id", None)})

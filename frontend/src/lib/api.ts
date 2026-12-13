@@ -1,0 +1,105 @@
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...init,
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      ...(init?.headers || {}),
+    },
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || res.statusText);
+  }
+  if (res.status === 204) return undefined as T;
+  return res.json() as Promise<T>;
+}
+
+export const api = {
+  login: (email: string, password: string) =>
+    request<{ access_token: string; token_type: string }>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
+  me: () => request<{ id: string; email: string; full_name?: string; role: string; is_active: boolean }>("/auth/me"),
+  logout: () => request<{ message: string }>("/auth/logout", { method: "POST" }),
+  dashboard: () => request<any>("/dashboard/overview"),
+  health: () => request<any>("/dashboard/health"),
+  projects: {
+    list: (params?: { q?: string; status?: string; page?: number; page_size?: number }) => {
+      const qs = new URLSearchParams();
+      if (params?.q) qs.set("q", params.q);
+      if (params?.status) qs.set("status", params.status);
+      if (params?.page) qs.set("page", String(params.page));
+      if (params?.page_size) qs.set("page_size", String(params.page_size));
+      return request<any>(`/projects?${qs.toString()}`);
+    },
+    create: (body: any) => request<any>("/projects", { method: "POST", body: JSON.stringify(body) }),
+    get: (id: string) => request<any>(`/projects/${id}`),
+    update: (id: string, body: any) => request<any>(`/projects/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+    delete: (id: string) => request<any>(`/projects/${id}`, { method: "DELETE" }),
+  },
+  agents: {
+    list: () => request<any[]>("/agents"),
+    get: (id: string) => request<any>(`/agents/${id}`),
+    activate: (id: string) => request<any>(`/agents/${id}/activate`, { method: "POST" }),
+    deactivate: (id: string) => request<any>(`/agents/${id}/deactivate`, { method: "POST" }),
+    pauseAll: () => request<any>("/agents/pause-all", { method: "POST" }),
+    resumeAll: () => request<any>("/agents/resume-all", { method: "POST" }),
+  },
+  tasks: {
+    list: (params?: any) => {
+      const qs = new URLSearchParams();
+      if (params) Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== "") qs.set(k, String(v)); });
+      return request<any>(`/tasks?${qs.toString()}`);
+    },
+    create: (body: any) => request<any>("/tasks", { method: "POST", body: JSON.stringify(body) }),
+    get: (id: string) => request<any>(`/tasks/${id}`),
+    cancel: (id: string) => request<any>(`/tasks/${id}/cancel`, { method: "POST" }),
+    retry: (id: string) => request<any>(`/tasks/${id}/retry`, { method: "POST" }),
+  },
+  approvals: {
+    list: (status?: string) => request<any>(`/approvals${status ? `?status=${status}` : ""}`),
+    create: (body: any) => request<any>("/approvals", { method: "POST", body: JSON.stringify(body) }),
+    approve: (id: string) => request<any>(`/approvals/${id}/approve`, { method: "POST" }),
+    reject: (id: string) => request<any>(`/approvals/${id}/reject`, { method: "POST" }),
+  },
+  notifications: {
+    list: (params?: any) => {
+      const qs = new URLSearchParams();
+      if (params) Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== "") qs.set(k, String(v)); });
+      return request<any>(`/notifications?${qs.toString()}`);
+    },
+    markRead: (id: string) => request<any>(`/notifications/${id}/read`, { method: "POST" }),
+    markAllRead: () => request<any>("/notifications/read-all", { method: "POST" }),
+  },
+  audit: {
+    list: (params?: any) => {
+      const qs = new URLSearchParams();
+      if (params) Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== "") qs.set(k, String(v)); });
+      return request<any>(`/audit-logs?${qs.toString()}`);
+    },
+  },
+  integrations: {
+    list: () => request<any[]>("/integrations"),
+    create: (body: any) => request<any>("/integrations", { method: "POST", body: JSON.stringify(body) }),
+    enable: (id: string) => request<any>(`/integrations/${id}/enable`, { method: "POST" }),
+    disable: (id: string) => request<any>(`/integrations/${id}/disable`, { method: "POST" }),
+  },
+  budget: {
+    policies: () => request<any[]>("/budget/policies"),
+    createPolicy: (body: any) => request<any>("/budget/policies", { method: "POST", body: JSON.stringify(body) }),
+    costs: () => request<any[]>("/budget/costs"),
+    addCost: (body: any) => request<any>("/budget/costs", { method: "POST", body: JSON.stringify(body) }),
+  },
+  settings: {
+    list: () => request<any[]>("/settings"),
+    upsert: (body: any) => request<any>("/settings", { method: "POST", body: JSON.stringify(body) }),
+  },
+  manager: {
+    instruct: (instruction: string, project_id?: string) =>
+      request<any>("/manager/instructions", { method: "POST", body: JSON.stringify({ instruction, project_id }) }),
+  },
+};
