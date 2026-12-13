@@ -63,6 +63,8 @@ def plan_instruction(db: Session, workspace_id: str, instruction: str, project_i
         subtasks_specs.append({"type": "VIDEO_CREATION", "agent_key": "video_creator", "title": "Video creation"})
     if any(k in lowered for k in ["rights", "compliance", "license"]):
         subtasks_specs.append({"type": "RIGHTS_CHECK", "agent_key": "rights", "title": "Rights and compliance"})
+    if any(k in lowered for k in ["moderate", "safety", "policy", "publish", "upload youtube"]):
+        subtasks_specs.append({"type": "MODERATION_CHECK", "agent_key": None, "title": "Content safety moderation gate"})
     if any(k in lowered for k in ["qa", "quality", "render check"]):
         subtasks_specs.append({"type": "QA_CHECK", "agent_key": "qa", "title": "Quality assurance"})
     if any(k in lowered for k in ["publish", "upload youtube", "instagram"]):
