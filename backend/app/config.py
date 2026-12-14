@@ -21,8 +21,14 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24
     ALGORITHM: str = "HS256"
 
-    CORS_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000"
+    CORS_ORIGINS: str = (
+        "http://localhost:3000,http://127.0.0.1:3000,"
+        "http://tauri.localhost,https://tauri.localhost,tauri://localhost,"
+        "http://localhost,capacitor://localhost"
+    )
     RATE_LIMIT_PER_MINUTE: int = 120
+    # Desktop app sign-in without a login form. Loopback clients only. Always off in production.
+    ALLOW_LOCAL_AUTO_LOGIN: bool = True
 
     WORKSPACE_DEFAULT_NAME: str = "Default Workspace"
 
@@ -59,6 +65,8 @@ class Settings(BaseSettings):
                 errors.append("CORS_ORIGINS must be configured in production")
             if "*" in self.CORS_ORIGINS:
                 errors.append("CORS_ORIGINS must not contain wildcard in production")
+            if self.ALLOW_LOCAL_AUTO_LOGIN:
+                errors.append("ALLOW_LOCAL_AUTO_LOGIN must be false in production")
         return errors
 
 

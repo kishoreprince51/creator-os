@@ -36,7 +36,7 @@ export default function AuthenticityPage() {
           {!caps ? <p className="text-sm text-slate-500">Loading...</p> : (
             <div className="text-sm space-y-1">
               <p>SDK available: {caps.available ? "YES" : "NO"}</p>
-              <p>SDK: {caps.sdk || "NOT_CONFIGURED"} {caps.version || ""}</p>
+              <p>SDK: {caps.sdk || "NOT_CONFIGURED"} {caps.version ? (typeof caps.version === "object" ? JSON.stringify(caps.version) : caps.version) : ""}</p>
               <p>Formats: {(caps.supported_formats || []).join(", ") || "none reported"}</p>
             </div>
           )}

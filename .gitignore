@@ -19,3 +19,20 @@ frontend/test-results/
 media_storage/
 
 **/var/signing/
+
+# external reference clones (Phase 0)
+reference/
+
+# Tool installs not part of the source tree
+.claude/
+agent/
+
+# Desktop and Android build output
+frontend/src-tauri/target/
+frontend/android/app/build/
+frontend/android/build/
+frontend/android/.gradle/
+frontend/android/app/src/main/assets/public/
+
+# Kotlin session files
+frontend/src-tauri/gen/android/.kotlin/
