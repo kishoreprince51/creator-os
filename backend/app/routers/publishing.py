@@ -196,6 +196,31 @@ def verify(jid: str, db: Session = Depends(get_db), workspace_id: str = Depends(
     return svc.verify_job(db, workspace_id, jid)
 
 
+@router.get("/calendar")
+def calendar(year: int, month: int, db: Session = Depends(get_db), workspace_id: str = Depends(get_workspace_id)):
+    """Month view of scheduled and published posts. Built from stored schedules only."""
+    from app.models import PublishingSchedule, PublishingJob, PlatformAccount
+    from datetime import datetime as _dt
+    start = _dt(year, month, 1)
+    end = _dt(year + (month == 12), (month % 12) + 1, 1)
+    items = []
+    rows = db.query(PublishingSchedule).filter(
+        PublishingSchedule.workspace_id == workspace_id,
+        PublishingSchedule.scheduled_for >= start,
+        PublishingSchedule.scheduled_for < end,
+    ).order_by(PublishingSchedule.scheduled_for.asc()).all()
+    for s in rows:
+        job = db.query(PublishingJob).filter(PublishingJob.id == s.job_id).first()
+        acct = db.query(PlatformAccount).filter(PlatformAccount.id == job.account_id).first() if job else None
+        items.append({
+            "id": str(s.id), "job_id": str(s.job_id), "scheduled_for": s.scheduled_for.isoformat(),
+            "timezone": s.timezone, "status": s.status, "job_state": job.state if job else None,
+            "platform": job.platform if job else None, "account": acct.display_name if acct else None,
+            "url": job.publication_url if job else None,
+        })
+    return {"year": year, "month": month, "items": items}
+
+
 @router.get("/schedules")
 def schedules(db: Session = Depends(get_db), workspace_id: str = Depends(get_workspace_id)):
     from app.models import PublishingSchedule

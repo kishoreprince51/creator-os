@@ -18,6 +18,7 @@ from app.models.assembly import (TimelineAssemblyJob, TimelineAssetMapping, Time
 from app.models.provenance import (PassportVersion, AssetHashRecord, AssetLineageNode, AssetLineageEdge, C2PAManifest, C2PASigner, C2PAVerificationRun, C2PAIngredient, SigningOperation, ProvenanceEvent, VerificationReport, KeyRotationEvent)
 from app.models.release import (ReleaseClearanceRun, ReleaseClearanceItem, ReleaseClearanceDecision, ReleaseClearanceDependency, ReleaseClearanceInvalidation, DestinationClearanceResult, DestinationAccountEligibility, ReleaseApproval, ReleaseException, ReleaseEvidencePackage, ReleaseEvidenceItem, ReleaseAuthorization, ReleaseAuditEvent)
 from app.models.publishing import (PlatformAccount, EncryptedPlatformCredential, OAuthAuthorizationSession, PublishingCampaign, PublishingCampaignDestination, PublishingJob, PublishingJobEvent, PublishingUploadSession, PublishingMetadataSnapshot, PublishingSchedule, PublishingPlatformResult, PublishingVerificationRun, PublishingAuditEvent)
+from app.models.workflow import WorkflowRun, WorkflowStage
 from app.models.analytics import (AnalyticsCollectionJob, AnalyticsMetricObservation, ContentPerformanceFeature, PerformanceBaseline, ContentExperiment, ExperimentVariant, ExperimentObservation, ExperimentResult, PerformanceRecommendation, AnalyticsLearningRecord, AnalyticsForecastRun, AnalyticsForecastPrediction, AnalyticsReport, AnalyticsAlert, AnalyticsAuditEvent)
 
 __all__ = [

@@ -75,7 +75,7 @@ def generate_brief(db: Session, cp: CreativeProject, research_report_ids=None) -
 Objective: {cp.objective}. Audience: {cp.audience}. Tone: {cp.tone}. Duration: {cp.target_duration} seconds. Aspect: {cp.aspect_ratio}.
 Return JSON with keys: suggested_title, alternative_titles, opening_hook, core_message, main_narrative, closing, call_to_action, visual_direction, narration_direction, audio_direction, known_limitations."""
     try:
-        data = generate_json(prompt)
+        data = generate_json(prompt, max_tokens=1500)
     except Exception as e:
         data = {"error": str(e)}
     brief = CreativeBrief(id=new_uuid(), creative_project_id=cp.id, brief_version=1,
@@ -99,9 +99,20 @@ def generate_script(db: Session, cp: CreativeProject, brief: CreativeBrief, styl
 Brief: {json.dumps(bc)[:2000]}.
 Return JSON with keys: title, hook, introduction, main_content (array of sections), supporting_examples (array), conclusion, call_to_action, narration (full narration text), visual_directions (array), evidence_notes."""
     try:
-        data = generate_json(prompt)
-    except Exception as e:
-        data = {"error": str(e)}
+        data = generate_json(prompt, max_tokens=1100, retries=0)
+    except Exception:
+        # The model can answer as plain text even when it cannot finish a large
+        # JSON object. Ask for the narration alone and keep it as real output.
+        try:
+            narration = generate(
+                f"Write the spoken narration for a {style} video about: {cp.topic}. "
+                f"Language: {cp.language}. Target duration: {cp.target_duration} seconds. "
+                "Return the narration text only, no headings, no markdown.",
+                max_tokens=500,
+            ).strip()
+            data = {"title": cp.title, "narration": narration, "format": "plain_text"}
+        except Exception as e:
+            data = {"error": str(e)}
     ver = db.query(Script).filter(Script.creative_project_id == cp.id).count() + 1
     script = Script(id=new_uuid(), creative_project_id=cp.id, version=ver, title=data.get("title", cp.title),
                     content=data, language=cp.language, estimated_duration=cp.target_duration,

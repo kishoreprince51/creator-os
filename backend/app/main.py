@@ -9,7 +9,7 @@ from app.database import engine, Base, SessionLocal
 from app.models import *  # noqa
 from app.services.bootstrap import bootstrap
 import app.services.executors  # noqa: F401 register task executors
-from app.routers import auth, dashboard, projects, agents, tasks, approvals, notifications, audit, integrations, budget, settings as settings_router, manager, research, media, creator, editor, compliance, safety, model_intelligence, script_intelligence, production, assembly, provenance, moderation, release, publishing, analytics, exports
+from app.routers import auth, dashboard, projects, agents, tasks, approvals, notifications, audit, integrations, budget, settings as settings_router, manager, research, media, creator, editor, compliance, safety, model_intelligence, script_intelligence, production, assembly, provenance, moderation, release, publishing, analytics, exports, workflows
 
 
 @asynccontextmanager
@@ -18,6 +18,16 @@ async def lifespan(app: FastAPI):
     if startup_errors:
         import logging
         logging.warning("Configuration warnings: %s", startup_errors)
+    # run database migrations (locked, idempotent)
+    try:
+        from app.services.migrations import run_migrations
+        ok, msg = run_migrations()
+        if not ok:
+            import logging
+            logging.error("Database migration failed: %s", msg)
+    except Exception as e:
+        import logging
+        logging.exception("Migration runner error: %s", e)
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
@@ -34,8 +44,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins_list,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization", "X-Workspace-Id", "X-Requested-With"],
 )
 
 
@@ -78,6 +88,7 @@ app.include_router(release.router, prefix=API)
 app.include_router(publishing.router, prefix=API)
 app.include_router(analytics.router, prefix=API)
 app.include_router(exports.router, prefix=API)
+app.include_router(workflows.router, prefix=API)
 
 
 
