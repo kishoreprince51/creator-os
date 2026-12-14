@@ -4,7 +4,18 @@ from typing import Optional, Dict, List
 
 MODEL_NAME = os.getenv("WHISPER_MODEL", "tiny")
 COMPUTE_TYPE = os.getenv("WHISPER_COMPUTE_TYPE", "int8")
-DEVICE = os.getenv("WHISPER_DEVICE", "cpu")
+_device_env = os.getenv("WHISPER_DEVICE", "auto")
+if _device_env == "auto":
+    try:
+        import ctranslate2
+        if ctranslate2.get_cuda_device_count() > 0:
+            DEVICE = "cuda"
+        else:
+            DEVICE = "cpu"
+    except Exception:
+        DEVICE = "cpu"
+else:
+    DEVICE = _device_env
 
 
 def health_check() -> dict:

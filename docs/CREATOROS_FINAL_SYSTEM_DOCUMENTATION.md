@@ -31,3 +31,7 @@ See `docs/PHASE_16_KNOWN_LIMITATIONS.md`.
 ## 8. Manual actions
 
 See `docs/PHASE_16_RELEASE_CHECKLIST.md`.
+
+## Phase 16 Remediation Update
+
+Status: STAGING_ONLY. See docs/PHASE_16_REMEDIATION_REPORT.md and docs/PHASE_16_REMEDIATION_MASTER_TRACKER.md.

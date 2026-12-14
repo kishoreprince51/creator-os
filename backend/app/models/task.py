@@ -30,6 +30,8 @@ class Task(Base, TimestampMixin):
     idempotency_key = Column(String(255), nullable=True, index=True)
     retry_count = Column(Integer, default=0, nullable=False)
     max_retries = Column(Integer, default=3, nullable=False)
+    progress = Column(Integer, default=0, nullable=False)
+    heartbeat_at = Column(DateTime(timezone=True), nullable=True)
     scheduled_at = Column(DateTime(timezone=True), nullable=True)
     started_at = Column(DateTime(timezone=True), nullable=True)
     completed_at = Column(DateTime(timezone=True), nullable=True)

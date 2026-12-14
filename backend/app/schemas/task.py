@@ -32,6 +32,8 @@ class TaskOut(BaseModel):
     idempotency_key: Optional[str] = None
     retry_count: int
     max_retries: int
+    progress: int = 0
+    heartbeat_at: Optional[datetime] = None
     scheduled_at: Optional[datetime] = None
     started_at: Optional[datetime] = None
     completed_at: Optional[datetime] = None

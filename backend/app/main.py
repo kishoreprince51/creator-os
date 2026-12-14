@@ -8,7 +8,8 @@ from app.config import settings, startup_errors
 from app.database import engine, Base, SessionLocal
 from app.models import *  # noqa
 from app.services.bootstrap import bootstrap
-from app.routers import auth, dashboard, projects, agents, tasks, approvals, notifications, audit, integrations, budget, settings as settings_router, manager, research, media, creator, editor, compliance, safety, model_intelligence, script_intelligence, production, assembly, provenance, moderation, release, publishing, analytics
+import app.services.executors  # noqa: F401 register task executors
+from app.routers import auth, dashboard, projects, agents, tasks, approvals, notifications, audit, integrations, budget, settings as settings_router, manager, research, media, creator, editor, compliance, safety, model_intelligence, script_intelligence, production, assembly, provenance, moderation, release, publishing, analytics, exports
 
 
 @asynccontextmanager
@@ -76,6 +77,7 @@ app.include_router(moderation.router, prefix=API)
 app.include_router(release.router, prefix=API)
 app.include_router(publishing.router, prefix=API)
 app.include_router(analytics.router, prefix=API)
+app.include_router(exports.router, prefix=API)
 
 
 

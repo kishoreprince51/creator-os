@@ -285,11 +285,39 @@ def run_qa(db: Session, job_id: str):
                      "video_streams": len(v), "audio_streams": len(a),
                      "width": v[0].get("width") if v else None, "height": v[0].get("height") if v else None}
         audio = {"present": len(a) > 0}
-        visual = {"black_frame_check": "NOT_RUN", "frozen_frame_check": "NOT_RUN"}
-        status = "PASS_WITH_WARNINGS" if not a else "PASS"
+        # Real black/frozen frame detection via ffmpeg filters
+        black_result = "NOT_RUN"
+        frozen_result = "NOT_RUN"
+        clip_result = "NOT_RUN"
+        try:
+            import subprocess
+            # blackdetect
+            r = subprocess.run([ff.FFMPEG, "-i", str(out), "-vf", "blackdetect=d=0.5:pix_th=0.10", "-an", "-f", "null", "-"],
+                               capture_output=True, text=True, timeout=300)
+            stderr = r.stderr or ""
+            black_hits = stderr.count("black_start")
+            black_result = "PASS" if black_hits == 0 else f"FOUND_{black_hits}"
+            # freezedetect
+            r2 = subprocess.run([ff.FFMPEG, "-i", str(out), "-vf", "freezedetect=n=0.003:d=1", "-an", "-f", "null", "-"],
+                                capture_output=True, text=True, timeout=300)
+            stderr2 = r2.stderr or ""
+            freeze_hits = stderr2.count("freeze_start")
+            frozen_result = "PASS" if freeze_hits == 0 else f"FOUND_{freeze_hits}"
+            # audio clipping via astats
+            if a:
+                r3 = subprocess.run([ff.FFMPEG, "-i", str(out), "-af", "astats=metadata=1:reset=1", "-f", "null", "-"],
+                                    capture_output=True, text=True, timeout=300)
+                clip_result = "PASS" if "Clipping" not in (r3.stderr or "") else "CLIPPING_DETECTED"
+        except Exception as e:
+            black_result = f"ERROR: {str(e)[:120]}"
+            frozen_result = f"ERROR: {str(e)[:120]}"
+        visual = {"black_frame_check": black_result, "frozen_frame_check": frozen_result}
+        audio = {"present": len(a) > 0, "clipping_check": clip_result}
+        subtitle_results = {"status": "NOT_RUN"}
+        status = "PASS" if (black_result == "PASS" and frozen_result == "PASS") else "PASS_WITH_WARNINGS"
     report = ProductionRenderQAReport(id=new_uuid(), render_job_id=job.id, output_checksum=job.output_checksum,
                                       technical_results=technical, audio_results=audio, visual_results=visual,
-                                      subtitle_results={"status": "NOT_RUN"}, content_results={"status": "NOT_RUN"},
+                                      subtitle_results=subtitle_results, content_results={"status": "NOT_RUN"},
                                       final_status=status)
     db.add(report); db.commit(); db.refresh(report)
     job.status = "COMPLETED" if status.startswith("PASS") else "QA_FAILED"

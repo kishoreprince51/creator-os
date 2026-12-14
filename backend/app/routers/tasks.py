@@ -31,6 +31,8 @@ def _task_out(t):
         idempotency_key=t.idempotency_key,
         retry_count=t.retry_count,
         max_retries=t.max_retries,
+        progress=t.progress or 0,
+        heartbeat_at=t.heartbeat_at,
         scheduled_at=t.scheduled_at,
         started_at=t.started_at,
         completed_at=t.completed_at,
@@ -105,6 +107,14 @@ def get_task(task_id: str, db: Session = Depends(get_db), workspace_id: str = De
     out["events"] = [{"id": str(e.id), "task_id": str(e.task_id), "event_type": e.event_type, "actor_type": e.actor_type, "actor_id": e.actor_id, "message": e.message, "payload": e.payload or {}, "created_at": e.created_at.isoformat() if e.created_at else None} for e in events]
     out["dependencies"] = [str(d.id) for d in t.dependencies]
     return out
+
+
+@router.get("/{task_id}/progress")
+def task_progress(task_id: str, db: Session = Depends(get_db), workspace_id: str = Depends(get_workspace_id)):
+    t = db.query(Task).filter(Task.id == task_id, Task.workspace_id == workspace_id).first()
+    if not t:
+        raise HTTPException(status_code=404, detail="Task not found")
+    return {"task_id": str(t.id), "status": t.status, "progress": t.progress or 0, "heartbeat_at": t.heartbeat_at.isoformat() if t.heartbeat_at else None, "error_code": t.error_code, "error_message": t.error_message}
 
 
 @router.post("/{task_id}/cancel")
