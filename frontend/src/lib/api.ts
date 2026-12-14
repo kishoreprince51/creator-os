@@ -1,11 +1,36 @@
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
+const TOKEN_KEY = "creatoros_access_token";
+
+export function getStoredToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredToken(token: string | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (token) window.localStorage.setItem(TOKEN_KEY, token);
+    else window.localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // storage can be blocked; the app then falls back to cookie auth
+  }
+}
+
+type TokenResponse = { access_token: string; token_type: string };
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getStoredToken();
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init?.headers || {}),
     },
   });
@@ -18,13 +43,34 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  login: (email: string, password: string) =>
-    request<{ access_token: string; token_type: string }>("/auth/login", {
+  login: async (email: string, password: string) => {
+    const r = await request<TokenResponse>("/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
-    }),
+    });
+    setStoredToken(r.access_token);
+    return r;
+  },
+  // Sign in the desktop app without a form. Backend allows this from this computer only.
+  localLogin: async () => {
+    const r = await request<TokenResponse>("/auth/local", { method: "POST" });
+    setStoredToken(r.access_token);
+    return r;
+  },
+  setup: async (body: { email: string; password: string; full_name?: string }) => {
+    const r = await request<TokenResponse>("/auth/setup", {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+    setStoredToken(r.access_token);
+    return r;
+  },
+  setupStatus: () => request<{ needs_setup: boolean }>("/auth/setup/status"),
   me: () => request<{ id: string; email: string; full_name?: string; role: string; is_active: boolean }>("/auth/me"),
-  logout: () => request<{ message: string }>("/auth/logout", { method: "POST" }),
+  logout: async () => {
+    setStoredToken(null);
+    return request<{ message: string }>("/auth/logout", { method: "POST" }).catch(() => ({ message: "logged out" }));
+  },
   dashboard: () => request<any>("/dashboard/overview"),
   health: () => request<any>("/dashboard/health"),
   projects: {
@@ -209,7 +255,16 @@ export const api = {
     datasets: () => request<any>("/ai/datasets"),
     createDataset: (body: any) => request<any>("/ai/datasets", { method: "POST", body: JSON.stringify(body) }),
   },
+  workflows: {
+    list: () => request<any[]>("/workflows"),
+    get: (id: string) => request<any>(`/workflows/${id}`),
+    create: (instruction: string, project_id?: string) =>
+      request<any>("/workflows", { method: "POST", body: JSON.stringify({ instruction, project_id }) }),
+    resume: (id: string) => request<any>(`/workflows/${id}/resume`, { method: "POST" }),
+    capabilities: () => request<any>("/workflows/capabilities"),
+  },
   publishing: {
+    calendar: (year: number, month: number) => request<any>(`/publishing/calendar?year=${year}&month=${month}`),
     platforms: () => request<any>("/publishing/platforms"),
     accounts: () => request<any>("/publishing/accounts"),
     connect: (body: any) => request<any>("/publishing/accounts/connect", { method: "POST", body: JSON.stringify(body) }),
@@ -337,7 +392,13 @@ export const api = {
       const fd = new FormData();
       fd.append("file", file);
       if (project_id) fd.append("project_id", project_id);
-      const res = await fetch(`${API_BASE}/media/upload`, { method: "POST", body: fd, credentials: "include" });
+      const token = getStoredToken();
+      const res = await fetch(`${API_BASE}/media/upload`, {
+        method: "POST",
+        body: fd,
+        credentials: "include",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
       if (!res.ok) throw new Error(await res.text());
       return res.json();
     },
