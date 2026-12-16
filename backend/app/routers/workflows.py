@@ -50,6 +50,19 @@ def get_workflow(workflow_id: str, db: Session = Depends(get_db), workspace_id: 
     return svc.workflow_dict(wf)
 
 
+@router.post("/{workflow_id}/cancel")
+def cancel_workflow(workflow_id: str, db: Session = Depends(get_db),
+                    workspace_id: str = Depends(get_workspace_id), current_user=Depends(require_boss)):
+    wf = svc.get_workflow(db, workspace_id, workflow_id)
+    if not wf:
+        raise HTTPException(404, "workflow not found")
+    if wf.status in ("COMPLETED", "CANCELLED"):
+        raise HTTPException(400, f"workflow is already {wf.status}")
+    svc.cancel_workflow(db, wf)
+    db.refresh(wf)
+    return svc.workflow_dict(wf)
+
+
 @router.post("/{workflow_id}/resume")
 def resume_workflow(workflow_id: str, db: Session = Depends(get_db),
                     workspace_id: str = Depends(get_workspace_id), current_user=Depends(require_boss)):

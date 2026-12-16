@@ -30,6 +30,44 @@ export const IconCalendar = (p: IconProps) => <S {...p}><rect x="3.5" y="5" widt
 export const IconShield = (p: IconProps) => <S {...p}><path d="M12 3 19.5 6v6c0 4.4-3.1 7.6-7.5 9-4.4-1.4-7.5-4.6-7.5-9V6Z" /><path d="m8.8 12 2.2 2.2 4.2-4.2" /></S>;
 export const IconSearch = (p: IconProps) => <S {...p}><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></S>;
 
+export const IconBell = (p: IconProps) => <S {...p}><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z" /><path d="M10 19a2 2 0 0 0 4 0" /></S>;
+export const IconPlus = (p: IconProps) => <S {...p}><path d="M12 5v14M5 12h14" /></S>;
+export const IconUpload = (p: IconProps) => <S {...p}><path d="M12 16V4" /><path d="m7 9 5-5 5 5" /><path d="M4 16v3a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-3" /></S>;
+export const IconSend = (p: IconProps) => <S {...p}><path d="m21 3-9.5 9.5" /><path d="M21 3 14.5 21l-3-8.5L3 9.5Z" /></S>;
+export const IconTrend = (p: IconProps) => <S {...p}><path d="M3 17l6-6 4 4 8-8" /><path d="M15 7h6v6" /></S>;
+export const IconLayers = (p: IconProps) => <S {...p}><path d="m12 3 9 5-9 5-9-5Z" /><path d="m3 13 9 5 9-5" /></S>;
+export const IconActivity = (p: IconProps) => <S {...p}><path d="M3 12h4l2.5-7 4.5 14 3-7H21" /></S>;
+export const IconChevron = (p: IconProps) => <S {...p}><path d="m9 6 6 6-6 6" /></S>;
+export const IconSliders = (p: IconProps) => <S {...p}><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></S>;
+export const IconDownload = (p: IconProps) => <S {...p}><path d="M12 4v12" /><path d="m7 11 5 5 5-5" /><path d="M4 19h16" /></S>;
+export const IconYouTube = ({ className = "h-4 w-4" }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3Z" />
+  </svg>
+);
+export const IconInstagram = ({ className = "h-4 w-4" }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" className={className} aria-hidden="true">
+    <rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r=".8" fill="currentColor" stroke="none" />
+  </svg>
+);
+export const IconTikTok = ({ className = "h-4 w-4" }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <path d="M16.6 3c.4 2.3 1.7 3.6 4 3.9v2.9a6.7 6.7 0 0 1-4-1.3v5.9a5.6 5.6 0 1 1-5.6-5.6c.3 0 .6 0 .9.1v3a2.7 2.7 0 1 0 1.9 2.5V3Z" />
+  </svg>
+);
+
+const PLATFORM_ICON = { youtube: IconYouTube, instagram: IconInstagram, tiktok: IconTikTok } as const;
+const PLATFORM_COLOR: Record<string, string> = { youtube: "#ff0033", instagram: "#c13584", tiktok: "#25f4ee" };
+export function PlatformMark({ platform, size = 16 }: { platform: string; size?: number }) {
+  const Icon = PLATFORM_ICON[platform as keyof typeof PLATFORM_ICON];
+  const color = PLATFORM_COLOR[platform] || "var(--text-muted)";
+  return (
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg" style={{ background: "var(--surface-2)", color }}>
+      {Icon ? <Icon className="h-4 w-4" style={{ width: size, height: size }} /> : <span className="text-[10.5px] font-bold">{platform.slice(0, 2).toUpperCase()}</span>}
+    </span>
+  );
+}
+
 export function ThemeToggle() {
   const [dark, setDark] = useState(false);
   useEffect(() => {

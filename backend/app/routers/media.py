@@ -1,7 +1,7 @@
 import uuid
 import os
 from pathlib import Path
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, Query
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, Query, Request
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -38,6 +38,34 @@ def list_media(project_id: str = None, db: Session = Depends(get_db), workspace_
     return [{"id": str(a.id), "filename": a.original_filename, "media_type": a.media_type, "status": a.status,
              "duration": a.duration, "file_size": a.file_size, "permission_status": a.permission_status,
              "created_at": a.created_at.isoformat() if a.created_at else None} for a in items]
+
+
+@router.get("/{asset_id}/content")
+def media_content(asset_id: str, request: Request, token: str = None, db: Session = Depends(get_db)):
+    """Stream the stored file so the studio can preview video and images.
+    Auth comes from the bearer header, the cookie, or a short-lived ?token= value
+    because HTML media elements cannot send an Authorization header."""
+    from fastapi.responses import FileResponse
+    from app.utils.security import decode_access_token
+    auth = request.headers.get("authorization", "")
+    raw = token or (auth.split(" ", 1)[1].strip() if auth.lower().startswith("bearer ") else None) or request.cookies.get("access_token")
+    user_id = decode_access_token(raw) if raw else None
+    if not user_id:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    from app.models import User
+    user = db.query(User).filter(User.id == user_id, User.is_active == True).first()  # noqa: E712
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    asset = db.query(MediaAsset).filter(MediaAsset.id == asset_id).first()
+    if not asset:
+        raise HTTPException(status_code=404, detail="not found")
+    allowed = user.is_superuser or any(str(w.id) == str(asset.workspace_id) for w in user.workspaces)
+    if not allowed:
+        raise HTTPException(status_code=404, detail="not found")
+    path = storage.get(asset.internal_storage_key)
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="file not found")
+    return FileResponse(str(path), media_type=asset.mime_type or "application/octet-stream")
 
 
 @router.get("/{asset_id}")

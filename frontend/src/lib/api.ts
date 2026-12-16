@@ -94,6 +94,7 @@ export const api = {
     deactivate: (id: string) => request<any>(`/agents/${id}/deactivate`, { method: "POST" }),
     pauseAll: () => request<any>("/agents/pause-all", { method: "POST" }),
     resumeAll: () => request<any>("/agents/resume-all", { method: "POST" }),
+    activity: (id: string) => request<any>(`/agents/${id}/activity`),
   },
   tasks: {
     list: (params?: any) => {
@@ -261,14 +262,21 @@ export const api = {
     create: (instruction: string, project_id?: string) =>
       request<any>("/workflows", { method: "POST", body: JSON.stringify({ instruction, project_id }) }),
     resume: (id: string) => request<any>(`/workflows/${id}/resume`, { method: "POST" }),
+    cancel: (id: string) => request<any>(`/workflows/${id}/cancel`, { method: "POST" }),
     capabilities: () => request<any>("/workflows/capabilities"),
   },
   publishing: {
-    calendar: (year: number, month: number) => request<any>(`/publishing/calendar?year=${year}&month=${month}`),
+    calendar: (year: number, month: number, filters?: { platform?: string; account_id?: string }) => {
+      const qs = new URLSearchParams({ year: String(year), month: String(month) });
+      if (filters?.platform) qs.set("platform", filters.platform);
+      if (filters?.account_id) qs.set("account_id", filters.account_id);
+      return request<any>(`/publishing/calendar?${qs.toString()}`);
+    },
     platforms: () => request<any>("/publishing/platforms"),
     accounts: () => request<any>("/publishing/accounts"),
     connect: (body: any) => request<any>("/publishing/accounts/connect", { method: "POST", body: JSON.stringify(body) }),
     disconnect: (id: string) => request<any>(`/publishing/accounts/${id}/disconnect`, { method: "POST" }),
+    accountHealth: (id: string) => request<any>(`/publishing/accounts/${id}/health`),
     campaigns: () => request<any>("/publishing/campaigns"),
     campaign: (id: string) => request<any>(`/publishing/campaigns/${id}`),
     createCampaign: (body: any) => request<any>("/publishing/campaigns", { method: "POST", body: JSON.stringify(body) }),
@@ -386,6 +394,7 @@ export const api = {
     presets: () => request<any>("/editor/presets"),
   },
   media: {
+    contentUrl: (id: string) => `${API_BASE}/media/${id}/content?token=${encodeURIComponent(getStoredToken() || "")}`,
     list: (project_id?: string) => request<any>(`/media${project_id ? `?project_id=${project_id}` : ""}`),
     get: (id: string) => request<any>(`/media/${id}`),
     upload: async (file: File, project_id?: string) => {

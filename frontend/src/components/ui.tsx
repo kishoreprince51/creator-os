@@ -100,6 +100,56 @@ export function PageHeader({ title, subtitle, children }: { title: string; subti
   );
 }
 
+export function Tabs<T extends string>({ tabs, value, onChange, className = "" }: {
+  tabs: { key: T; label: string; count?: number }[]; value: T; onChange: (v: T) => void; className?: string;
+}) {
+  return (
+    <div className={`flex flex-wrap gap-1 rounded-xl border p-1 ${className}`} role="tablist"
+      style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
+      {tabs.map((t) => (
+        <button key={t.key} type="button" role="tab" aria-selected={value === t.key} onClick={() => onChange(t.key)}
+          className="rounded-lg px-3.5 py-1.5 text-[12.5px] font-medium transition-colors"
+          style={value === t.key ? { background: "var(--accent-soft)", color: "var(--accent)" } : { color: "var(--text-muted)" }}>
+          {t.label}
+          {t.count !== undefined && <span className="ml-1.5 text-[10.5px] opacity-70">{t.count}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Drawer({ open, onClose, title, subtitle, children }: {
+  open: boolean; onClose: () => void; title: string; subtitle?: string; children: ReactNode;
+}) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={title}>
+      <button aria-label="Close panel" className="flex-1 bg-black/45 backdrop-blur-[2px]" onClick={onClose} type="button" />
+      <aside className="flex h-full w-full max-w-[480px] flex-col border-l shadow-2xl animate-in"
+        style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
+        <header className="flex items-start justify-between gap-3 border-b px-5 py-4" style={{ borderColor: "var(--border)" }}>
+          <div>
+            <h2 className="text-[15px] font-semibold tracking-tight">{title}</h2>
+            {subtitle && <p className="mt-0.5 text-[12px] muted">{subtitle}</p>}
+          </div>
+          <button className="btn btn-ghost btn-sm" onClick={onClose} type="button" aria-label="Close">✕</button>
+        </header>
+        <div className="flex-1 overflow-y-auto p-5">{children}</div>
+      </aside>
+    </div>
+  );
+}
+
+export function Avatar({ label, size = 8, tone = "accent" }: { label: string; size?: number; tone?: "accent" | "muted" }) {
+  const initials = label.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  return (
+    <span className={`flex shrink-0 items-center justify-center rounded-lg text-[11px] font-bold`}
+      style={{ width: size * 4, height: size * 4, background: tone === "accent" ? "var(--accent-soft)" : "var(--surface-2)", color: tone === "accent" ? "var(--accent)" : "var(--text-muted)" }}>
+      {initials}
+    </span>
+  );
+}
+
 export function timeAgo(iso?: string | null): string {
   if (!iso) return "—";
   const t = new Date(iso).getTime();

@@ -52,9 +52,16 @@ def connect(body: ConnectBody, db: Session = Depends(get_db), workspace_id: str 
 
 
 @router.get("/accounts/callback")
-def callback(platform: str, code: str, state: str, db: Session = Depends(get_db),
-             workspace_id: str = Depends(get_workspace_id)):
-    acct, err = svc.oauth_callback(db, workspace_id, platform, code, state)
+def callback(platform: str, code: str, state: str, db: Session = Depends(get_db)):
+    """OAuth redirect target. The signed state value binds the session to one
+    workspace, so no bearer token is needed on the redirect back from Google/Meta."""
+    from app.models import OAuthAuthorizationSession
+    session = db.query(OAuthAuthorizationSession).filter(OAuthAuthorizationSession.state == state).first()
+    if not session or session.status != "PENDING":
+        raise HTTPException(400, "invalid or used state")
+    if session.platform != platform.lower():
+        raise HTTPException(400, "platform does not match the authorization session")
+    acct, err = svc.oauth_callback(db, str(session.workspace_id), platform, code, state)
     if err:
         raise HTTPException(400, err)
     return {"account_id": str(acct.id), "platform": acct.platform, "status": acct.connection_status}
@@ -197,27 +204,61 @@ def verify(jid: str, db: Session = Depends(get_db), workspace_id: str = Depends(
 
 
 @router.get("/calendar")
-def calendar(year: int, month: int, db: Session = Depends(get_db), workspace_id: str = Depends(get_workspace_id)):
-    """Month view of scheduled and published posts. Built from stored schedules only."""
-    from app.models import PublishingSchedule, PublishingJob, PlatformAccount
+def calendar(year: int, month: int, platform: Optional[str] = None, account_id: Optional[str] = None,
+             db: Session = Depends(get_db), workspace_id: str = Depends(get_workspace_id)):
+    """Month view of content events. Built from stored schedules and jobs only.
+    Each item has a kind: scheduled, published, failed, or draft."""
+    from app.models import PublishingSchedule, PublishingJob, PlatformAccount, PublishingMetadataSnapshot
     from datetime import datetime as _dt
     start = _dt(year, month, 1)
     end = _dt(year + (month == 12), (month % 12) + 1, 1)
     items = []
-    rows = db.query(PublishingSchedule).filter(
-        PublishingSchedule.workspace_id == workspace_id,
-        PublishingSchedule.scheduled_for >= start,
-        PublishingSchedule.scheduled_for < end,
-    ).order_by(PublishingSchedule.scheduled_for.asc()).all()
+    seen_jobs = set()
+
+    def _title(job):
+        snap = db.query(PublishingMetadataSnapshot).filter(PublishingMetadataSnapshot.job_id == job.id).order_by(
+            PublishingMetadataSnapshot.created_at.desc()).first()
+        meta = (snap.metadata_json or {}) if snap else {}
+        return meta.get("title") or meta.get("caption") or f"{job.platform} post"
+
+    def _add(job, when, kind, schedule_status=None, schedule_id=None, timezone="UTC"):
+        if not when:
+            return
+        if not (start <= when < end):
+            return
+        if platform and job.platform != platform.lower():
+            return
+        if account_id and str(job.account_id) != str(account_id):
+            return
+        acct = db.query(PlatformAccount).filter(PlatformAccount.id == job.account_id).first()
+        items.append({
+            "id": schedule_id or f"{kind}-{job.id}", "job_id": str(job.id),
+            "scheduled_for": when.isoformat(), "timezone": timezone,
+            "status": schedule_status or job.state, "job_state": job.state, "kind": kind,
+            "platform": job.platform, "account": acct.display_name if acct else None,
+            "account_id": str(job.account_id), "title": _title(job),
+            "url": job.publication_url, "error": job.error_details,
+        })
+
+    rows = db.query(PublishingSchedule).filter(PublishingSchedule.workspace_id == workspace_id).all()
     for s in rows:
         job = db.query(PublishingJob).filter(PublishingJob.id == s.job_id).first()
-        acct = db.query(PlatformAccount).filter(PlatformAccount.id == job.account_id).first() if job else None
-        items.append({
-            "id": str(s.id), "job_id": str(s.job_id), "scheduled_for": s.scheduled_for.isoformat(),
-            "timezone": s.timezone, "status": s.status, "job_state": job.state if job else None,
-            "platform": job.platform if job else None, "account": acct.display_name if acct else None,
-            "url": job.publication_url if job else None,
-        })
+        if job:
+            _add(job, s.scheduled_for, "scheduled", s.status, str(s.id), s.timezone or "UTC")
+            seen_jobs.add(job.id)
+
+    jobs = db.query(PublishingJob).filter(PublishingJob.workspace_id == workspace_id).all()
+    for job in jobs:
+        if job.id in seen_jobs:
+            continue
+        if job.state in ("FAILED", "BLOCKED"):
+            _add(job, job.updated_at or job.created_at, "failed")
+        elif job.state == "PUBLISHED":
+            _add(job, job.updated_at or job.created_at, "published")
+        elif job.state in ("CREATED", "QUEUED"):
+            _add(job, job.created_at, "draft" if job.state == "CREATED" else "scheduled")
+
+    items.sort(key=lambda x: x["scheduled_for"])
     return {"year": year, "month": month, "items": items}
 
 

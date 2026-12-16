@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.deps import get_current_user, get_workspace_id, require_boss
-from app.models import Agent, AgentCapability, AgentPermission
+from app.models import Agent, AgentCapability, AgentPermission, AgentRun, Task, TaskEvent
 from app.services.audit import record_audit
 from app.services.notifications import create_notification
 
@@ -40,6 +40,34 @@ def get_agent(agent_id: str, db: Session = Depends(get_db), workspace_id: str = 
     if not a:
         raise HTTPException(status_code=404, detail="Agent not found")
     return _agent_out(a)
+
+
+@router.get("/{agent_id}/activity")
+def agent_activity(agent_id: str, db: Session = Depends(get_db), workspace_id: str = Depends(get_workspace_id)):
+    """Real assignments, outputs, failures and task events for one agent."""
+    a = db.query(Agent).filter(Agent.id == agent_id, Agent.workspace_id == workspace_id).first()
+    if not a:
+        raise HTTPException(status_code=404, detail="Agent not found")
+    tasks = db.query(Task).filter(Task.workspace_id == workspace_id, Task.agent_id == a.id).order_by(Task.created_at.desc()).limit(15).all()
+    task_ids = [t.id for t in tasks]
+    events = db.query(TaskEvent).filter(TaskEvent.task_id.in_(task_ids)).order_by(TaskEvent.created_at.desc()).limit(30).all() if task_ids else []
+    runs = db.query(AgentRun).filter(AgentRun.agent_id == a.id).order_by(AgentRun.created_at.desc()).limit(15).all()
+    return {
+        "agent": _agent_out(a),
+        "tasks": [{"id": str(t.id), "title": t.title, "task_type": t.task_type, "status": t.status,
+                   "progress": t.progress or 0, "error_code": t.error_code, "error_message": t.error_message,
+                   "project_id": str(t.project_id) if t.project_id else None,
+                   "output_payload": t.output_payload or {},
+                   "created_at": t.created_at.isoformat() if t.created_at else None,
+                   "completed_at": t.completed_at.isoformat() if t.completed_at else None} for t in tasks],
+        "events": [{"id": str(e.id), "task_id": str(e.task_id), "event_type": e.event_type,
+                    "actor_type": e.actor_type, "message": e.message,
+                    "created_at": e.created_at.isoformat() if e.created_at else None} for e in events],
+        "runs": [{"id": str(r.id), "status": r.status, "task_id": str(r.task_id) if r.task_id else None,
+                  "error_message": r.error_message,
+                  "output_payload": r.output_payload or {},
+                  "started_at": r.started_at, "completed_at": r.completed_at} for r in runs],
+    }
 
 
 @router.post("/{agent_id}/activate")

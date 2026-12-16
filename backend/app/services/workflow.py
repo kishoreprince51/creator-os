@@ -20,8 +20,8 @@ from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
 from app.models import (
-    Approval, GenerationProvider, MediaAsset, PlatformAccount, Project, ResearchFinding,
-    Task, TaskEvent, WorkflowRun, WorkflowStage,
+    Agent, AgentRun, Approval, GenerationProvider, MediaAsset, PlatformAccount, Project,
+    ResearchFinding, Task, TaskEvent, WorkflowRun, WorkflowStage,
 )
 from app.models.base import new_uuid
 from app.services import moderation
@@ -173,9 +173,11 @@ def start_workflow(db: Session, workspace_id: str, instruction: str, project_id:
         db.add(stage)
         db.commit()
         db.refresh(stage)
+        agent = db.query(Agent).filter(Agent.workspace_id == workspace_id,
+                                       Agent.agent_key == spec["agent_key"]).first() if spec.get("agent_key") else None
         task = Task(
             id=new_uuid(), workspace_id=workspace_id, project_id=project.id, parent_task_id=parent.id,
-            agent_id=None, task_type=f"STAGE_{spec['key'].upper()}",
+            agent_id=agent.id if agent else None, task_type=f"STAGE_{spec['key'].upper()}",
             title=f"{spec['name']}: {parsed['topic'][:150]}", description=instruction,
             input_payload={"workflow_id": str(wf.id), "topic": parsed["topic"], "language": parsed["language"]},
             status="CREATED", priority=5,
@@ -227,6 +229,12 @@ def run_workflow(db: Session, wf: WorkflowRun) -> WorkflowRun:
     db.commit()
 
     for stage in wf.stages:
+        db.refresh(wf)
+        if wf.status == "CANCELLED":
+            if stage.status == "PENDING":
+                stage.status = "CANCELLED"
+                db.commit()
+            continue
         if stage.status not in ("PENDING", "BLOCKED", "FAILED"):
             continue
         wf.current_stage = stage.stage_key
@@ -299,13 +307,45 @@ def _stage_task(db: Session, stage: WorkflowStage, status: str):
     if status == "RUNNING":
         task.started_at = task.started_at or now()
         task.heartbeat_at = now()
-    if status in ("SUCCEEDED", "FAILED", "BLOCKED"):
+    if status in ("SUCCEEDED", "FAILED", "BLOCKED", "CANCELLED"):
         task.completed_at = now()
         task.output_payload = stage.output or {}
         task.error_code = stage.error_code
         task.error_message = stage.error_message
     db.add(TaskEvent(task_id=task.id, event_type=status, actor_type="manager", message=stage.name))
+    # Reflect the real task on the assigned agent so the workforce view stays live.
+    if task.agent_id:
+        agent = db.query(Agent).filter(Agent.id == task.agent_id).first()
+        if agent:
+            if status == "RUNNING":
+                agent.current_task_id = task.id
+                agent.last_execution_at = now().isoformat()
+            else:
+                if agent.current_task_id == task.id:
+                    agent.current_task_id = None
+                if status in ("SUCCEEDED", "FAILED", "BLOCKED"):
+                    db.add(AgentRun(
+                        id=new_uuid(), workspace_id=task.workspace_id, agent_id=agent.id,
+                        task_id=task.id, status=status, run_id=str(new_uuid()),
+                        input_payload=task.input_payload or {}, output_payload=stage.output or {},
+                        error_message=stage.error_message,
+                        started_at=stage.started_at.isoformat() if stage.started_at else None,
+                        completed_at=now().isoformat(),
+                    ))
     db.commit()
+
+
+def cancel_workflow(db: Session, wf: WorkflowRun) -> WorkflowRun:
+    wf.status = "CANCELLED"
+    wf.completed_at = now()
+    db.commit()
+    for stage in wf.stages:
+        if stage.status in ("PENDING", "RUNNING"):
+            stage.status = "CANCELLED"
+            db.commit()
+            _stage_task(db, stage, "CANCELLED")
+    _finish_parent(db, wf, "CANCELLED", "Cancelled by Boss")
+    return wf
 
 
 def _finish_parent(db: Session, wf: WorkflowRun, status: str, message: str | None):
@@ -542,7 +582,7 @@ def workflow_dict(wf: WorkflowRun) -> Dict[str, Any]:
 
 def list_workflows(db: Session, workspace_id: str, limit: int = 50) -> List[Dict[str, Any]]:
     items = db.query(WorkflowRun).filter(WorkflowRun.workspace_id == workspace_id).order_by(
-        WorkflowRun.created_at.desc()).limit(limit).all()
+        WorkflowRun.started_at.desc()).limit(limit).all()
     return [workflow_dict(w) for w in items]
 
 
