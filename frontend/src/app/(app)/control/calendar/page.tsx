@@ -19,14 +19,14 @@ const KIND_STYLE: Record<string, { bg: string; fg: string }> = {
 };
 
 export default function PublishingCalendarPage() {
-  const today = new Date();
-  const [month, setMonth] = useState({ y: today.getFullYear(), m: today.getMonth() + 1 });
+  const [today, setToday] = useState<Date | null>(null);
+  const [month, setMonth] = useState({ y: 0, m: 0 });
+  const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [accounts, setAccounts] = useState<any[]>([]);
   const [platform, setPlatform] = useState("");
   const [accountId, setAccountId] = useState("");
   const [kind, setKind] = useState<"all" | "scheduled" | "published" | "failed" | "draft">("all");
-  const [selectedDay, setSelectedDay] = useState<number | null>(today.getDate());
   const [err, setErr] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -42,7 +42,15 @@ export default function PublishingCalendarPage() {
     finally { setLoading(false); }
   }, [month, platform, accountId]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { if (month.y !== 0) { void load(); } }, [load, month.y]);
+
+  // Initialize today's date after mount (client-side only)
+  useEffect(() => {
+    const now = new Date();
+    setToday(now);
+    setMonth({ y: now.getFullYear(), m: now.getMonth() + 1 });
+    setSelectedDay(now.getDate());
+  }, []);
 
   const filtered = useMemo(() => kind === "all" ? items : items.filter((i) => i.kind === kind), [items, kind]);
   const byDay = useMemo(() => {
@@ -123,7 +131,7 @@ export default function PublishingCalendarPage() {
           </div>
           <div className="grid grid-cols-7">
             {cells.map((d, i) => {
-              const isToday = d === today.getDate() && month.m === today.getMonth() + 1 && month.y === today.getFullYear();
+              const isToday = today !== null && d === today.getDate() && month.m === today.getMonth() + 1 && month.y === today.getFullYear();
               const events = d ? (byDay[d] || []) : [];
               return (
                 <button key={i} type="button" disabled={!d} onClick={() => d && setSelectedDay(d)}
