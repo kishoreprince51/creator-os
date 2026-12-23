@@ -18,11 +18,22 @@ else:
     DEVICE = _device_env
 
 
+def _load_model():
+    from faster_whisper import WhisperModel
+    try:
+        return WhisperModel(MODEL_NAME, device=DEVICE, compute_type=COMPUTE_TYPE), DEVICE
+    except Exception:
+        # A CUDA device can exist while its runtime libraries are missing.
+        # Fall back to CPU instead of failing the whole transcription.
+        if DEVICE == "cuda":
+            return WhisperModel(MODEL_NAME, device="cpu", compute_type="int8"), "cpu"
+        raise
+
+
 def health_check() -> dict:
     try:
-        from faster_whisper import WhisperModel
-        m = WhisperModel(MODEL_NAME, device=DEVICE, compute_type=COMPUTE_TYPE)
-        return {"available": True, "model": MODEL_NAME, "device": DEVICE}
+        _model, device = _load_model()
+        return {"available": True, "model": MODEL_NAME, "device": device}
     except Exception as e:
         return {"available": False, "error": str(e)}
 
@@ -37,12 +48,7 @@ def get_capabilities() -> dict:
     }
 
 
-def transcribe(audio_path: str, language: Optional[str] = None) -> Dict:
-    from faster_whisper import WhisperModel
-    model = WhisperModel(MODEL_NAME, device=DEVICE, compute_type=COMPUTE_TYPE)
-    kwargs = {"beam_size": 5, "vad_filter": True}
-    if language and language != "auto":
-        kwargs["language"] = language
+def _run(model, audio_path: str, kwargs: dict):
     segments, info = model.transcribe(audio_path, **kwargs)
     seg_list = []
     full = []
@@ -59,6 +65,24 @@ def transcribe(audio_path: str, language: Optional[str] = None) -> Dict:
             "words": words,
         })
         full.append(s.text.strip())
+    return seg_list, full, info
+
+
+def transcribe(audio_path: str, language: Optional[str] = None) -> Dict:
+    kwargs = {"beam_size": 5, "vad_filter": True}
+    if language and language != "auto":
+        kwargs["language"] = language
+    try:
+        model, _device = _load_model()
+        seg_list, full, info = _run(model, audio_path, kwargs)
+    except Exception:
+        # CUDA libraries can be missing even when a GPU is detected. The error
+        # can appear only when the model starts to run, so retry on CPU here.
+        if DEVICE != "cuda":
+            raise
+        from faster_whisper import WhisperModel
+        model = WhisperModel(MODEL_NAME, device="cpu", compute_type="int8")
+        seg_list, full, info = _run(model, audio_path, kwargs)
     return {
         "model_name": "faster-whisper",
         "model_version": MODEL_NAME,

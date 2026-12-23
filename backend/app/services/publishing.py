@@ -42,15 +42,6 @@ PLATFORMS = {
         "modes": ["PUBLISH_NOW", "SCHEDULE", "INTERNAL_DRAFT"],
         "title_limit": 0, "description_limit": 2200,
     },
-    "tiktok": {
-        "name": "TikTok", "docs": "https://developers.tiktok.com/docs/en/content-posting-api-get-started",
-        "api_version": "Content Posting API v2", "scopes": ["video.publish", "video.upload"],
-        "account_type": "TikTok creator account",
-        "app_review": "TikTok app audit required for public Direct Post",
-        "capability": "REQUIRES_APP_REVIEW",
-        "modes": ["PUBLISH_NOW", "SCHEDULE", "DRAFT_UPLOAD"],
-        "title_limit": 0, "description_limit": 2200,
-    },
 }
 
 
@@ -115,15 +106,16 @@ def connect_url(workspace_id, platform, redirect_uri, db):
         params = {"client_id": client_id, "redirect_uri": redirect_uri, "response_type": "code",
                   "scope": ",".join(PLATFORMS[platform]["scopes"]), "state": state}
     else:
-        base = "https://www.tiktok.com/v2/auth/authorize/"
-        params = {"client_key": client_id, "redirect_uri": redirect_uri, "response_type": "code",
-                  "scope": ",".join(PLATFORMS[platform]["scopes"]), "state": state}
+        return None, "unsupported platform"
     return {"status": "AUTH_URL", "url": f"{base}?{urlencode(params)}", "state": state}, None
 
 
 def oauth_callback(db, workspace_id, platform, code, state):
     s = db.query(OAuthAuthorizationSession).filter(OAuthAuthorizationSession.state == state,
                                                     OAuthAuthorizationSession.workspace_id == workspace_id).first()
+    platform = platform.lower()
+    if platform not in PLATFORMS:
+        return None, "unsupported platform"
     if not s or s.status != "PENDING":
         return None, "invalid or used state"
     if s.expires_at and s.expires_at < datetime.utcnow():
@@ -133,8 +125,7 @@ def oauth_callback(db, workspace_id, platform, code, state):
     if not client_id or not client_secret:
         return None, "platform credentials are not configured"
     token_url = {"youtube": "https://oauth2.googleapis.com/token",
-                 "instagram": "https://graph.facebook.com/v21.0/oauth/access_token",
-                 "tiktok": "https://open.tiktokapis.com/v2/oauth/token/"}[platform]
+                 "instagram": "https://graph.facebook.com/v21.0/oauth/access_token"}[platform]
     data = {"client_id": client_id, "client_secret": client_secret, "code": code, "redirect_uri": s.redirect_uri,
             "grant_type": "authorization_code"}
     try:
@@ -283,33 +274,32 @@ class UnconfiguredAdapter(BaseAdapter):
 
 class YouTubeAdapter(BaseAdapter):
     platform = "youtube"
-    # A real resumable upload needs authorized OAuth credentials. This adapter fails closed
-    # until those credentials exist; it never simulates a successful upload.
+    # Real YouTube Data API v3 resumable upload using the stored OAuth token.
+    # Fails closed when credentials or account token are missing.
     def upload(self, job, path, metadata):
-        if not os.getenv("YOUTUBE_CLIENT_ID"):
-            raise PlatformNotConfigured("YOUTUBE_CLIENT_ID and account token are not configured")
-        raise PlatformNotConfigured("YouTube upload integration is not enabled in this deployment")
+        from app.services import publishing_adapters as pa
+        try:
+            return pa.youtube_upload(job, path, metadata)
+        except pa.AdapterNotConfigured as e:
+            raise PlatformNotConfigured(str(e))
+        except pa.AdapterError as e:
+            raise RuntimeError(str(e))
 
 
 class InstagramAdapter(BaseAdapter):
     platform = "instagram"
 
     def upload(self, job, path, metadata):
-        if not os.getenv("INSTAGRAM_CLIENT_ID"):
-            raise PlatformNotConfigured("INSTAGRAM_CLIENT_ID is not configured")
-        raise PlatformNotConfigured("Instagram publishing is not enabled in this deployment")
+        from app.services import publishing_adapters as pa
+        try:
+            return pa.instagram_upload(job, path, metadata)
+        except pa.AdapterNotConfigured as e:
+            raise PlatformNotConfigured(str(e))
+        except pa.AdapterError as e:
+            raise RuntimeError(str(e))
 
 
-class TikTokAdapter(BaseAdapter):
-    platform = "tiktok"
-
-    def upload(self, job, path, metadata):
-        if not os.getenv("TIKTOK_CLIENT_ID"):
-            raise PlatformNotConfigured("TIKTOK_CLIENT_ID is not configured")
-        raise PlatformNotConfigured("TikTok publishing is not enabled in this deployment")
-
-
-ADAPTERS = {"youtube": YouTubeAdapter(), "instagram": InstagramAdapter(), "tiktok": TikTokAdapter()}
+ADAPTERS = {"youtube": YouTubeAdapter(), "instagram": InstagramAdapter()}
 
 
 def _sha256(path):
@@ -363,6 +353,10 @@ def run_job(db, job_id, actor="publishing-agent"):
         return job
 
     adapter = _adapter(job.platform)
+    if adapter is None:
+        job.error_code = "UNSUPPORTED_PLATFORM"; job.error_details = f"{job.platform} is not supported"
+        _event(db, job, "PREPARING_MEDIA", "FAILED", "UNSUPPORTED_PLATFORM")
+        return job
     snap = db.query(PublishingMetadataSnapshot).filter(PublishingMetadataSnapshot.job_id == job.id).order_by(PublishingMetadataSnapshot.created_at.desc()).first()
     meta = snap.metadata_json if snap and snap.metadata_json else {}
     _event(db, job, "PREPARING_MEDIA", "UPLOADING", "UPLOAD_STARTED")

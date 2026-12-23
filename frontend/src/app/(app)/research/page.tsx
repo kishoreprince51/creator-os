@@ -16,31 +16,56 @@ export default function ResearchPage() {
   const [err, setErr] = useState("");
 
   async function loadAll() {
+    setErr("");
     try {
       setRuns(await api.research.runs());
       setFindings(await api.research.findings());
       setReports(await api.research.reports());
       setSources(await api.research.sources());
-    } catch (e: any) { setErr(e.message); }
+    } catch (e: any) { setErr(errorText(e)); }
   }
   useEffect(() => { loadAll(); }, []);
 
-  async function createRun() {
-    await api.research.createRun({ query: topic, days: 30 });
-    loadAll();
+  function errorText(e: any) {
+    const raw = String(e?.message || e || "Request failed");
+    return raw.includes("Failed to fetch")
+      ? "Cannot reach the CreatorOS AI server. Start the backend, then try again."
+      : raw;
   }
-  async function runManager() {
-    await api.manager.research(topic, 30);
-    loadAll();
+  async function run(action: () => Promise<void>) {
+    setErr("");
+    try {
+      await action();
+    } catch (e: any) {
+      setErr(errorText(e));
+    }
   }
-  async function searchGh() {
-    setGh(await api.research.githubSearch(query, 30));
+  function createRun() {
+    return run(async () => {
+      await api.research.createRun({ query: topic, days: 30 });
+      await loadAll();
+    });
   }
-  async function searchModels() {
-    setModels(await api.research.modelsSearch(query));
+  function runManager() {
+    return run(async () => {
+      await api.manager.research(topic, 30);
+      await loadAll();
+    });
   }
-  async function searchPapers() {
-    setPapers(await api.research.papersSearch(query));
+  function searchGh() {
+    return run(async () => {
+      setGh(await api.research.githubSearch(query, 30));
+    });
+  }
+  function searchModels() {
+    return run(async () => {
+      setModels(await api.research.modelsSearch(query));
+    });
+  }
+  function searchPapers() {
+    return run(async () => {
+      setPapers(await api.research.papersSearch(query));
+    });
   }
 
   const tabs = ["runs", "github", "models", "papers", "findings", "reports", "sources"];
@@ -48,7 +73,12 @@ export default function ResearchPage() {
   return (
     <div className="space-y-4">
       <h2 className="text-2xl font-bold">Research Center</h2>
-      {err && <p className="text-red-600">{err}</p>}
+      {err && (
+        <div className="flex flex-wrap items-center gap-3 rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
+          <span>{err}</span>
+          <button className="rounded border border-red-400 px-2 py-1 text-xs" onClick={() => loadAll()}>Retry</button>
+        </div>
+      )}
       <div className="flex gap-2 flex-wrap">
         {tabs.map((t) => (
           <button key={t} className={`rounded border px-3 py-1 text-sm ${tab === t ? "bg-slate-200" : ""}`} onClick={() => setTab(t)}>{t}</button>

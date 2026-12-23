@@ -105,7 +105,6 @@ export default function PublishingCalendarPage() {
           <option value="">All platforms</option>
           <option value="youtube">YouTube</option>
           <option value="instagram">Instagram</option>
-          <option value="tiktok">TikTok</option>
         </select>
         <select className="select w-48" value={accountId} onChange={(e) => setAccountId(e.target.value)} aria-label="Filter by account">
           <option value="">All accounts</option>

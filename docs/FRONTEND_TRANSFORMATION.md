@@ -38,7 +38,7 @@ Secondary features live in contextual sub-navigation and in Settings:
 | AI Workforce | `/agents` | Manager card, grouped team cards, role and skills, live status, detail drawer with activity from `/agents/{id}/activity` (tasks, events, runs, outputs, errors). |
 | Content Studio | `/studio` | Tabs: Overview, Scripts, Assets, Edit and render, Publish prep. Real briefs, scripts, media previews, editor timelines, render jobs and readiness checks. |
 | Control Centre | `/control` | Hub cards with live counts to every control page, pending approvals and recent audit events. |
-| Social Accounts | `/control/accounts` | YouTube, Instagram and TikTok connection cards with required server settings, redirect URI, scopes, app review notes, Connect buttons, account list, health check and Disconnect. |
+| Social Accounts | `/control/accounts` | YouTube and Instagram connection cards with required server settings, redirect URI, scopes, app review notes, Connect buttons, account list, health check and Disconnect. |
 | Publishing calendar | `/control/calendar` | Month grid with platform, account and kind filters, day agenda and connected accounts. Events come only from stored schedules and jobs. |
 | Governance | `/control/governance` | Moderation, safety, compliance and audit summary. |
 | Task board | `/tasks` | Task table, filters, create task, detail drawer with events, Cancel and Retry. |
@@ -72,10 +72,17 @@ Secondary features live in contextual sub-navigation and in Settings:
   and the mobile sidebar.
 - Screenshots: `docs/screenshots/desktop/*.png` and `docs/screenshots/mobile/*.png` (14 pages each).
 
+## Retired platforms
+
+TikTok support was removed from the app. TikTok is not offered for publishing,
+accounts, calendar filters, releases, analytics, moderation policies, compliance
+policies or export profiles. The backend rejects `tiktok` as an unsupported platform,
+and startup cleanup removes old TikTok seed rows.
+
 ## Known limits
 
-- Instagram, YouTube and TikTok OAuth need real client credentials in the server environment
-  (`YOUTUBE_CLIENT_ID/SECRET`, `INSTAGRAM_CLIENT_ID/SECRET`, `TIKTOK_CLIENT_ID/SECRET`) and a
+- Instagram and YouTube OAuth need real client credentials in the server environment
+  (`YOUTUBE_CLIENT_ID/SECRET`, `INSTAGRAM_CLIENT_ID/SECRET`) and a
   public redirect URI. The UI shows these requirements honestly and does not fake a connection.
 - No image or video generation provider is configured, and no real upload adapter is enabled.
   The workflow still stops at the visuals stage and publishing gates fail closed.

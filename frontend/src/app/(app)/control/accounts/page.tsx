@@ -25,10 +25,6 @@ const REQUIREMENTS: Record<string, { env: string[]; notes: string[] }> = {
       "Complete App Review for accounts you do not manage.",
     ],
   },
-  tiktok: {
-    env: ["TIKTOK_CLIENT_ID", "TIKTOK_CLIENT_SECRET"],
-    notes: ["Create a TikTok developer app and request the Content Posting API.", "Direct Post needs an app audit."],
-  },
 };
 
 export default function SocialAccountsPage() {
@@ -99,12 +95,12 @@ export default function SocialAccountsPage() {
         <Stat label="Connected accounts" value={connected.length} tone={connected.length ? "ok" : "default"} hint="ready for publishing jobs" />
         <Stat label="Account records" value={accounts.length} hint={`${accounts.length - connected.length} disconnected`} />
         <Stat label="Platforms configured" value={`${configuredPlatforms}/${platforms.length}`} hint="server credentials present" />
-        <Stat label="Supported platforms" value={platforms.length} hint="YouTube, Instagram, TikTok" />
+        <Stat label="Supported platforms" value={platforms.length} hint="YouTube, Instagram" />
       </div>
 
       <section>
         <div className="mb-2 text-[12.5px] font-semibold">Connect a platform</div>
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid gap-4 lg:grid-cols-2">
           {platforms.map((p) => {
             const req = REQUIREMENTS[p.platform] || { env: [], notes: [] };
             const accountsForPlatform = accounts.filter((a) => a.platform === p.platform);

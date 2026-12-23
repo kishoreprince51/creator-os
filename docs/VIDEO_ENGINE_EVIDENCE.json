@@ -1,0 +1,1034 @@
+{
+  "generated_at": "2026-12-22T20:48:33.939274+00:00",
+  "workflows": {
+    "faceless": {
+      "status": "PASS",
+      "job_id": "f4a99607-6a6b-4d19-b662-f14bde8117b9",
+      "run_result": {
+        "id": "f4a99607-6a6b-4d19-b662-f14bde8117b9",
+        "workspace_id": "39bc9462-049f-4bb2-b566-48069e6b6902",
+        "user_id": "189f9c07-385e-445a-a3bb-9a5e413342e6",
+        "project_id": null,
+        "workflow_type": "faceless",
+        "provider": "local_faceless",
+        "prompt": "Small teams do not need a studio to publish every week. Start with one clear idea and one simple outline. Record a short voiceover, add captions, and render with FFmpeg.",
+        "input_assets": [
+          {
+            "role": "image",
+            "asset_id": "f2c337c3-2bbf-42b4-a084-526b154f7140"
+          },
+          {
+            "role": "image",
+            "asset_id": "12472d35-4d8d-4ee2-b0e8-b7216e0f90b1"
+          },
+          {
+            "role": "voiceover",
+            "asset_id": "45740e20-6df0-43f4-afee-0dc8bd577848"
+          },
+          {
+            "role": "music",
+            "asset_id": "22bedf24-ba11-41e7-9a66-296442940367"
+          }
+        ],
+        "parameters": {
+          "script": "Small teams do not need a studio to publish every week. Start with one clear idea and one simple outline. Record a short voiceover, add captions, and render with FFmpeg.",
+          "scene_images": [
+            "f2c337c3-2bbf-42b4-a084-526b154f7140",
+            "12472d35-4d8d-4ee2-b0e8-b7216e0f90b1"
+          ],
+          "aspect_ratio": "16:9",
+          "resolution": "1280x720",
+          "width": 1280,
+          "height": 720,
+          "duration": 8,
+          "scene_count": 2,
+          "transition": "fade",
+          "subtitles": true
+        },
+        "status": "SUCCEEDED",
+        "progress": 100,
+        "stage": "completed",
+        "error": null,
+        "error_code": null,
+        "blocked": false,
+        "scene_plan": [
+          {
+            "index": 0,
+            "text": "Small teams do not need a studio to publish every week. Start with one clear idea",
+            "duration": 2.5,
+            "source": {
+              "asset_id": "f2c337c3-2bbf-42b4-a084-526b154f7140",
+              "filename": "scene1.png"
+            },
+            "file": "work/ve_f4a99607/scene_000.png"
+          },
+          {
+            "index": 1,
+            "text": "and one simple outline. Record a short voiceover, add captions, and render with FFmpeg.",
+            "duration": 2.5,
+            "source": {
+              "asset_id": "12472d35-4d8d-4ee2-b0e8-b7216e0f90b1",
+              "filename": "scene2.png"
+            },
+            "file": "work/ve_f4a99607/scene_001.png"
+          }
+        ],
+        "scene_outputs": [
+          {
+            "index": 0,
+            "file": "work/ve_f4a99607/scene_000.png",
+            "source": {
+              "asset_id": "f2c337c3-2bbf-42b4-a084-526b154f7140",
+              "filename": "scene1.png"
+            }
+          },
+          {
+            "index": 1,
+            "file": "work/ve_f4a99607/scene_001.png",
+            "source": {
+              "asset_id": "12472d35-4d8d-4ee2-b0e8-b7216e0f90b1",
+              "filename": "scene2.png"
+            }
+          }
+        ],
+        "output_path": "renders/ve_f4a99607.mp4",
+        "thumbnail_path": "renders/ve_f4a99607_thumb.jpg",
+        "output_checksum": "de6971f49d93f0fa44b2fa414557829d937b1556e36196d33cb7809cc2a2ec5e",
+        "qa_report": {
+          "status": "PASS",
+          "checks": {
+            "exists": true,
+            "file_size_bytes": 139789,
+            "file_size": "PASS",
+            "probe": "PASS",
+            "duration": 5.0,
+            "width": 1280,
+            "height": 720,
+            "fps": "30/1",
+            "video_codec": "h264",
+            "audio_codec": "aac",
+            "video_streams": 1,
+            "audio_streams": 1,
+            "video_stream": "PASS",
+            "audio_stream": "PASS",
+            "duration_check": "PASS",
+            "resolution_check": "PASS",
+            "decode": "PASS",
+            "black_segments": 0,
+            "black_frames": "PASS",
+            "max_volume_db": -25.1,
+            "audio_clipping": "PASS",
+            "audio_present": true,
+            "audio_synced": true,
+            "warnings": [],
+            "subtitle_segments": 3
+          },
+          "reasons": [],
+          "probe": {
+            "status": "OK",
+            "path": "C:\\Users\\maste\\.config\\freebuff-desktop\\local-projects\\9ee60234-c672-4ae8-b9af-0b3da0be999c\\backend\\media_storage\\renders\\ve_f4a99607.mp4",
+            "duration": 5.0,
+            "size_bytes": 139789,
+            "format": "mov,mp4,m4a,3gp,3g2,mj2",
+            "bitrate": 223662,
+            "video_streams": 1,
+            "audio_streams": 1,
+            "width": 1280,
+            "height": 720,
+            "fps": "30/1",
+            "video_codec": "h264",
+            "audio_codec": "aac",
+            "raw": {
+              "streams": [
+                {
+                  "index": 0,
+                  "codec_name": "h264",
+                  "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+                  "profile": "High",
+                  "level": 31,
+                  "codec_type": "video",
+                  "codec_tag_string": "avc1",
+                  "codec_tag": "0x31637661",
+                  "mime_codec_string": "avc1.64001f",
+                  "width": 1280,
+                  "height": 720,
+                  "coded_width": 1280,
+                  "coded_height": 720,
+                  "has_b_frames": 2,
+                  "sample_aspect_ratio": "1:1",
+                  "display_aspect_ratio": "16:9",
+                  "pix_fmt": "yuv420p",
+                  "chroma_location": "left",
+                  "field_order": "progressive",
+                  "is_avc": "true",
+                  "nal_length_size": "4",
+                  "id": "0x1",
+                  "r_frame_rate": "30/1",
+                  "avg_frame_rate": "30/1",
+                  "time_base": "1/15360",
+                  "start_pts": 0,
+                  "start_time": "0.000000",
+                  "duration_ts": 76800,
+                  "duration": "5.000000",
+                  "bit_rate": "89657",
+                  "bits_per_raw_sample": "8",
+                  "nb_frames": "150",
+                  "extradata_size": 47,
+                  "disposition": {
+                    "default": 1,
+                    "dub": 0,
+                    "original": 0,
+                    "comment": 0,
+                    "lyrics": 0,
+                    "karaoke": 0,
+                    "forced": 0,
+                    "hearing_impaired": 0,
+                    "visual_impaired": 0,
+                    "clean_effects": 0,
+                    "attached_pic": 0,
+                    "timed_thumbnails": 0,
+                    "non_diegetic": 0,
+                    "captions": 0,
+                    "descriptions": 0,
+                    "metadata": 0,
+                    "dependent": 0,
+                    "still_image": 0,
+                    "multilayer": 0
+                  },
+                  "tags": {
+                    "language": "und",
+                    "handler_name": "VideoHandler",
+                    "encoder": "Lavc63.24.100 libx264"
+                  }
+                },
+                {
+                  "index": 1,
+                  "codec_name": "aac",
+                  "codec_long_name": "AAC (Advanced Audio Coding)",
+                  "profile": "LC",
+                  "codec_type": "audio",
+                  "codec_tag_string": "mp4a",
+                  "codec_tag": "0x6134706d",
+                  "mime_codec_string": "mp4a.40.2",
+                  "sample_fmt": "fltp",
+                  "sample_rate": "44100",
+                  "channels": 2,
+                  "channel_layout": "stereo",
+                  "bits_per_sample": 0,
+                  "initial_padding": 1024,
+                  "seek_preroll": 1024,
+                  "id": "0x2",
+                  "r_frame_rate": "0/0",
+                  "avg_frame_rate": "0/0",
+                  "time_base": "1/44100",
+                  "start_pts": 0,
+                  "start_time": "0.000000",
+                  "duration_ts": 220500,
+                  "duration": "5.000000",
+                  "bit_rate": "122087",
+                  "nb_frames": "217",
+                  "extradata_size": 5,
+                  "disposition": {
+                    "default": 1,
+                    "dub": 0,
+                    "original": 0,
+                    "comment": 0,
+                    "lyrics": 0,
+                    "karaoke": 0,
+                    "forced": 0,
+                    "hearing_impaired": 0,
+                    "visual_impaired": 0,
+                    "clean_effects": 0,
+                    "attached_pic": 0,
+                    "timed_thumbnails": 0,
+                    "non_diegetic": 0,
+                    "captions": 0,
+                    "descriptions": 0,
+                    "metadata": 0,
+                    "dependent": 0,
+                    "still_image": 0,
+                    "multilayer": 0
+                  },
+                  "tags": {
+                    "language": "und",
+                    "handler_name": "SoundHandler"
+                  }
+                }
+              ],
+              "format": {
+                "filename": "C:\\Users\\maste\\.config\\freebuff-desktop\\local-projects\\9ee60234-c672-4ae8-b9af-0b3da0be999c\\backend\\media_storage\\renders\\ve_f4a99607.mp4",
+                "nb_streams": 2,
+                "nb_programs": 0,
+                "nb_stream_groups": 0,
+                "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+                "format_long_name": "QuickTime / MOV",
+                "start_time": "0.000000",
+                "duration": "5.000000",
+                "size": "139789",
+                "bit_rate": "223662",
+                "probe_score": 100,
+                "tags": {
+                  "major_brand": "isom",
+                  "minor_version": "512",
+                  "compatible_brands": "isomiso2avc1mp41",
+                  "encoder": "Lavf63.16.100"
+                }
+              }
+            }
+          }
+        },
+        "approval_id": "266bb9c5-30d7-426c-a26d-62aa37e81dbf",
+        "approval_status": "PENDING",
+        "publish_approval_id": null,
+        "publish_approved": false,
+        "cost_estimate": 0.0,
+        "cost_actual": null,
+        "currency": "USD",
+        "cost_approved": false,
+        "cancel_requested": false,
+        "attempt": 1,
+        "logs": [
+          {
+            "at": "2026-12-22T20:48:47.179221",
+            "message": "job queued"
+          },
+          {
+            "at": "2026-12-22T20:48:47.294220",
+            "message": "started attempt=1 provider=local_faceless workflow=faceless"
+          },
+          {
+            "at": "2026-12-22T20:48:47.321811",
+            "message": "stage=script progress=8"
+          },
+          {
+            "at": "2026-12-22T20:48:47.341012",
+            "message": "script method=user_script chars=169"
+          },
+          {
+            "at": "2026-12-22T20:48:47.905597",
+            "message": "stage=visuals progress=25"
+          },
+          {
+            "at": "2026-12-22T20:48:48.122048",
+            "message": "stage=audio progress=48"
+          },
+          {
+            "at": "2026-12-22T20:48:50.960686",
+            "message": "stage=subtitles progress=60"
+          },
+          {
+            "at": "2026-12-22T20:48:50.977218",
+            "message": "subtitles method=estimated segments=3"
+          },
+          {
+            "at": "2026-12-22T20:48:50.989653",
+            "message": "stage=editing progress=72"
+          },
+          {
+            "at": "2026-12-22T20:49:03.621911",
+            "message": "stage=quality progress=90"
+          },
+          {
+            "at": "2026-12-22T20:49:07.014898",
+            "message": "succeeded output=renders/ve_f4a99607.mp4"
+          }
+        ],
+        "created_at": "2026-12-22T20:48:47.179221",
+        "started_at": "2026-12-22T20:48:47.269675",
+        "completed_at": "2026-12-22T20:49:06.956331"
+      },
+      "output_download": {
+        "http_status": 200,
+        "bytes": 139789,
+        "content_type": "video/mp4"
+      },
+      "thumbnail_download": {
+        "http_status": 200,
+        "bytes": 7588
+      },
+      "sample_files": [
+        "docs\\samples\\faceless_sample.mp4",
+        "docs\\samples\\faceless_sample_thumbnail.jpg"
+      ],
+      "independent_ffprobe": {
+        "format": {
+          "filename": "C:\\Users\\maste\\.config\\freebuff-desktop\\local-projects\\9ee60234-c672-4ae8-b9af-0b3da0be999c\\docs\\samples\\faceless_sample.mp4",
+          "nb_streams": 2,
+          "nb_programs": 0,
+          "nb_stream_groups": 0,
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "format_long_name": "QuickTime / MOV",
+          "start_time": "0.000000",
+          "duration": "5.000000",
+          "size": "139789",
+          "bit_rate": "223662",
+          "probe_score": 100,
+          "tags": {
+            "major_brand": "isom",
+            "minor_version": "512",
+            "compatible_brands": "isomiso2avc1mp41",
+            "encoder": "Lavf63.16.100"
+          }
+        },
+        "streams": [
+          {
+            "codec_type": "video",
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 720,
+            "r_frame_rate": "30/1",
+            "duration": "5.000000",
+            "sample_rate": null,
+            "channels": null
+          },
+          {
+            "codec_type": "audio",
+            "codec_name": "aac",
+            "width": null,
+            "height": null,
+            "r_frame_rate": "0/0",
+            "duration": "5.000000",
+            "sample_rate": "44100",
+            "channels": 2
+          }
+        ]
+      },
+      "approval_after_approve": "APPROVED",
+      "subtitle_segments": 0
+    },
+    "text_to_video": {
+      "status": "BLOCKED",
+      "job_id": "1eeb9530-ac76-40d1-b151-acd42753c176",
+      "provider": "comfyui",
+      "run_result": {
+        "id": "1eeb9530-ac76-40d1-b151-acd42753c176",
+        "workspace_id": "39bc9462-049f-4bb2-b566-48069e6b6902",
+        "user_id": "189f9c07-385e-445a-a3bb-9a5e413342e6",
+        "project_id": null,
+        "workflow_type": "text_to_video",
+        "provider": "comfyui",
+        "prompt": "A calm ocean at sunrise, slow drone shot",
+        "input_assets": [],
+        "parameters": {
+          "duration": 4,
+          "scene_count": 1
+        },
+        "status": "FAILED",
+        "progress": 0,
+        "stage": "blocked",
+        "error": "text-to-video is BLOCKED: COMFYUI_URL is not set. The free local faceless workflow is available without a paid API.",
+        "error_code": "PROVIDER_NOT_CONFIGURED",
+        "blocked": true,
+        "scene_plan": [],
+        "scene_outputs": [],
+        "output_path": null,
+        "thumbnail_path": null,
+        "output_checksum": null,
+        "qa_report": {},
+        "approval_id": null,
+        "approval_status": null,
+        "publish_approval_id": null,
+        "publish_approved": false,
+        "cost_estimate": 0.0,
+        "cost_actual": null,
+        "currency": "USD",
+        "cost_approved": false,
+        "cancel_requested": false,
+        "attempt": 1,
+        "logs": [
+          {
+            "at": "2026-12-22T20:49:07.794096",
+            "message": "job queued"
+          },
+          {
+            "at": "2026-12-22T20:49:07.857019",
+            "message": "started attempt=1 provider=comfyui workflow=text_to_video"
+          },
+          {
+            "at": "2026-12-22T20:49:07.887445",
+            "message": "blocked: text-to-video is BLOCKED: COMFYUI_URL is not set. The free local faceless workflow is available without a paid API."
+          }
+        ],
+        "created_at": "2026-12-22T20:49:07.794096",
+        "started_at": "2026-12-22T20:49:07.844372",
+        "completed_at": "2026-12-22T20:49:07.873283"
+      },
+      "reason": "No local ComfyUI server/workflow or cloud provider (Replicate/fal) credentials configured; local GTX 1050 3 GB VRAM cannot run modern text-to-video models."
+    },
+    "image_to_video": {
+      "status": "BLOCKED",
+      "job_id": "94847312-8f0c-4ad0-a675-4e7387e1a087",
+      "provider": "comfyui",
+      "run_result": {
+        "id": "94847312-8f0c-4ad0-a675-4e7387e1a087",
+        "workspace_id": "39bc9462-049f-4bb2-b566-48069e6b6902",
+        "user_id": "189f9c07-385e-445a-a3bb-9a5e413342e6",
+        "project_id": null,
+        "workflow_type": "image_to_video",
+        "provider": "comfyui",
+        "prompt": "Slow camera push in",
+        "input_assets": [
+          {
+            "role": "image",
+            "asset_id": "f2c337c3-2bbf-42b4-a084-526b154f7140"
+          }
+        ],
+        "parameters": {
+          "duration": 4,
+          "scene_count": 1,
+          "width": 1280,
+          "height": 720,
+          "aspect_ratio": "16:9"
+        },
+        "status": "FAILED",
+        "progress": 0,
+        "stage": "blocked",
+        "error": "image-to-video is BLOCKED: COMFYUI_URL is not set. The free local faceless workflow is available without a paid API.",
+        "error_code": "PROVIDER_NOT_CONFIGURED",
+        "blocked": true,
+        "scene_plan": [],
+        "scene_outputs": [],
+        "output_path": null,
+        "thumbnail_path": null,
+        "output_checksum": null,
+        "qa_report": {},
+        "approval_id": null,
+        "approval_status": null,
+        "publish_approval_id": null,
+        "publish_approved": false,
+        "cost_estimate": 0.0,
+        "cost_actual": null,
+        "currency": "USD",
+        "cost_approved": false,
+        "cancel_requested": false,
+        "attempt": 1,
+        "logs": [
+          {
+            "at": "2026-12-22T20:49:07.941617",
+            "message": "job queued"
+          },
+          {
+            "at": "2026-12-22T20:49:08.005154",
+            "message": "started attempt=1 provider=comfyui workflow=image_to_video"
+          },
+          {
+            "at": "2026-12-22T20:49:08.032716",
+            "message": "blocked: image-to-video is BLOCKED: COMFYUI_URL is not set. The free local faceless workflow is available without a paid API."
+          }
+        ],
+        "created_at": "2026-12-22T20:49:07.941617",
+        "started_at": "2026-12-22T20:49:07.992958",
+        "completed_at": "2026-12-22T20:49:08.018682"
+      },
+      "reason": "No local ComfyUI server/workflow or cloud provider credentials configured; no animation was fabricated."
+    }
+  },
+  "status": {
+    "engine": "video_engine",
+    "hardware": {
+      "cpu": {
+        "architecture": "AMD64",
+        "processor": "AMD64 Family 23 Model 24 Stepping 1, AuthenticAMD",
+        "logical_cores": 8,
+        "platform": "Windows-10-10.0.26300-SP0"
+      },
+      "memory": {
+        "total_bytes": 6311735296,
+        "available_bytes": 788234240,
+        "used_percent": 87
+      },
+      "memory_total_gb": 6.3,
+      "gpu": {
+        "available": true,
+        "gpus": [
+          {
+            "name": "NVIDIA GeForce GTX 1050",
+            "memory_total": "3072 MiB",
+            "memory_free": "2964 MiB",
+            "driver_version": "581.83"
+          }
+        ],
+        "vendor": "nvidia"
+      },
+      "max_vram_gb": 3.0,
+      "cuda": {
+        "available": true,
+        "nvcc": "UNKNOWN"
+      },
+      "ffmpeg": {
+        "ffmpeg_path": "C:\\Users\\maste\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-9.1-full_build\\bin\\ffmpeg.EXE",
+        "ffprobe_path": "C:\\Users\\maste\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-9.1-full_build\\bin\\ffprobe.EXE",
+        "hwaccels": [
+          "cuda",
+          "vaapi",
+          "dxva2",
+          "qsv",
+          "d3d11va",
+          "opencl",
+          "vulkan",
+          "d3d12va",
+          "amf"
+        ],
+        "has_nvenc": true,
+        "has_qsv": true,
+        "has_vaapi": true
+      },
+      "disk": {
+        "path": ".",
+        "total_bytes": 254689669120,
+        "used_bytes": 224708427776,
+        "free_bytes": 29981241344
+      },
+      "recommended_max_concurrent_jobs": 1,
+      "local_generative_video_recommended": false,
+      "notes": [
+        "GPU VRAM is 3.0 GB. Local generative video models (typically 8-24 GB+) will not run reliably; use CPU/FFmpeg faceless workflow or optional cloud provider.",
+        "System RAM is 6.3 GB. Keep concurrency at 1 for FFmpeg renders."
+      ]
+    },
+    "providers": [
+      {
+        "name": "local_faceless",
+        "type": "local",
+        "modes": [
+          "faceless"
+        ],
+        "resolutions": [
+          "1920x1080",
+          "1080x1920",
+          "1080x1080",
+          "1280x720",
+          "720x1280"
+        ],
+        "aspect_ratios": [
+          "16:9",
+          "9:16",
+          "1:1"
+        ],
+        "duration_limits": {
+          "min": 3.0,
+          "max": 600.0
+        },
+        "estimated_cost_per_second": {
+          "faceless": 0.0
+        },
+        "configured": true,
+        "status": "READY",
+        "available": true,
+        "failure_reason": null,
+        "mode_status": {
+          "faceless": {
+            "configured": true,
+            "reason": null
+          }
+        },
+        "license": "Built-in (Creator OS) on FFmpeg (LGPL/GPL tooling)",
+        "commercial_use": "ALLOWED",
+        "notes": "Free local faceless video: script, cards/images, voiceover/music, subtitles, FFmpeg render.",
+        "env_vars": []
+      },
+      {
+        "name": "comfyui",
+        "type": "local",
+        "modes": [
+          "text_to_video",
+          "image_to_video"
+        ],
+        "resolutions": [
+          "1280x720",
+          "720x1280",
+          "1024x576",
+          "512x512"
+        ],
+        "aspect_ratios": [
+          "16:9",
+          "9:16",
+          "1:1"
+        ],
+        "duration_limits": {
+          "min": 1.0,
+          "max": 10.0
+        },
+        "estimated_cost_per_second": {
+          "text_to_video": 0.0,
+          "image_to_video": 0.0
+        },
+        "configured": false,
+        "status": "BLOCKED_NOT_INSTALLED",
+        "available": false,
+        "failure_reason": "COMFYUI_URL is not set.; COMFYUI_URL is not set.",
+        "mode_status": {
+          "text_to_video": {
+            "configured": false,
+            "reason": "COMFYUI_URL is not set."
+          },
+          "image_to_video": {
+            "configured": false,
+            "reason": "COMFYUI_URL is not set."
+          }
+        },
+        "license": "GPL-3.0 (ComfyUI); model weights have separate licenses",
+        "commercial_use": "DEPENDS_ON_MODEL",
+        "notes": "Local ComfyUI server. Requires COMFYUI_URL plus workflow JSON templates with {{PROMPT}} and {{IMAGE}} placeholders.",
+        "env_vars": [
+          "COMFYUI_URL",
+          "COMFYUI_API_KEY",
+          "COMFYUI_T2V_WORKFLOW",
+          "COMFYUI_I2V_WORKFLOW"
+        ]
+      },
+      {
+        "name": "replicate",
+        "type": "cloud",
+        "modes": [
+          "text_to_video",
+          "image_to_video"
+        ],
+        "resolutions": [
+          "1920x1080",
+          "1080x1920",
+          "1280x720",
+          "720x1280"
+        ],
+        "aspect_ratios": [
+          "16:9",
+          "9:16",
+          "1:1"
+        ],
+        "duration_limits": {
+          "min": 1.0,
+          "max": 10.0
+        },
+        "estimated_cost_per_second": {
+          "text_to_video": null,
+          "image_to_video": null
+        },
+        "configured": false,
+        "status": "NOT_CONFIGURED",
+        "available": false,
+        "failure_reason": "REPLICATE_API_TOKEN is not set.; REPLICATE_API_TOKEN is not set.",
+        "mode_status": {
+          "text_to_video": {
+            "configured": false,
+            "reason": "REPLICATE_API_TOKEN is not set."
+          },
+          "image_to_video": {
+            "configured": false,
+            "reason": "REPLICATE_API_TOKEN is not set."
+          }
+        },
+        "license": "Commercial SaaS (Replicate); model licenses vary by model",
+        "commercial_use": "CHECK_MODEL_LICENSE",
+        "notes": "Cloud. Set REPLICATE_API_TOKEN and REPLICATE_T2V_MODEL / REPLICATE_I2V_MODEL (owner/name or owner/name:version). Paid per use; explicit approval required.",
+        "env_vars": [
+          "REPLICATE_API_TOKEN",
+          "REPLICATE_T2V_MODEL",
+          "REPLICATE_I2V_MODEL",
+          "REPLICATE_PRICE_PER_SECOND_USD"
+        ]
+      },
+      {
+        "name": "fal",
+        "type": "cloud",
+        "modes": [
+          "text_to_video",
+          "image_to_video"
+        ],
+        "resolutions": [
+          "1920x1080",
+          "1080x1920",
+          "1280x720",
+          "720x1280"
+        ],
+        "aspect_ratios": [
+          "16:9",
+          "9:16",
+          "1:1"
+        ],
+        "duration_limits": {
+          "min": 1.0,
+          "max": 10.0
+        },
+        "estimated_cost_per_second": {
+          "text_to_video": null,
+          "image_to_video": null
+        },
+        "configured": false,
+        "status": "NOT_CONFIGURED",
+        "available": false,
+        "failure_reason": "FAL_KEY is not set.; FAL_KEY is not set.",
+        "mode_status": {
+          "text_to_video": {
+            "configured": false,
+            "reason": "FAL_KEY is not set."
+          },
+          "image_to_video": {
+            "configured": false,
+            "reason": "FAL_KEY is not set."
+          }
+        },
+        "license": "Commercial SaaS (fal.ai); model licenses vary by model",
+        "commercial_use": "CHECK_MODEL_LICENSE",
+        "notes": "Cloud. Set FAL_KEY and FAL_T2V_MODEL / FAL_I2V_MODEL (e.g. owner/app). Paid per use; explicit approval required.",
+        "env_vars": [
+          "FAL_KEY",
+          "FAL_T2V_MODEL",
+          "FAL_I2V_MODEL",
+          "FAL_PRICE_PER_SECOND_USD"
+        ]
+      }
+    ],
+    "job_counts": {},
+    "spending_limit_usd": 0.0,
+    "max_concurrent_jobs": 1,
+    "workflows": {
+      "faceless": {
+        "available": true,
+        "requires_paid_api": false,
+        "provider": "local_faceless"
+      },
+      "text_to_video": {
+        "available": false,
+        "requires_paid_api": "optional"
+      },
+      "image_to_video": {
+        "available": false,
+        "requires_paid_api": "optional"
+      }
+    }
+  },
+  "providers": [
+    {
+      "name": "local_faceless",
+      "type": "local",
+      "modes": [
+        "faceless"
+      ],
+      "resolutions": [
+        "1920x1080",
+        "1080x1920",
+        "1080x1080",
+        "1280x720",
+        "720x1280"
+      ],
+      "aspect_ratios": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "duration_limits": {
+        "min": 3.0,
+        "max": 600.0
+      },
+      "estimated_cost_per_second": {
+        "faceless": 0.0
+      },
+      "configured": true,
+      "status": "READY",
+      "available": true,
+      "failure_reason": null,
+      "mode_status": {
+        "faceless": {
+          "configured": true,
+          "reason": null
+        }
+      },
+      "license": "Built-in (Creator OS) on FFmpeg (LGPL/GPL tooling)",
+      "commercial_use": "ALLOWED",
+      "notes": "Free local faceless video: script, cards/images, voiceover/music, subtitles, FFmpeg render.",
+      "env_vars": []
+    },
+    {
+      "name": "comfyui",
+      "type": "local",
+      "modes": [
+        "text_to_video",
+        "image_to_video"
+      ],
+      "resolutions": [
+        "1280x720",
+        "720x1280",
+        "1024x576",
+        "512x512"
+      ],
+      "aspect_ratios": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "duration_limits": {
+        "min": 1.0,
+        "max": 10.0
+      },
+      "estimated_cost_per_second": {
+        "text_to_video": 0.0,
+        "image_to_video": 0.0
+      },
+      "configured": false,
+      "status": "BLOCKED_NOT_INSTALLED",
+      "available": false,
+      "failure_reason": "COMFYUI_URL is not set.; COMFYUI_URL is not set.",
+      "mode_status": {
+        "text_to_video": {
+          "configured": false,
+          "reason": "COMFYUI_URL is not set."
+        },
+        "image_to_video": {
+          "configured": false,
+          "reason": "COMFYUI_URL is not set."
+        }
+      },
+      "license": "GPL-3.0 (ComfyUI); model weights have separate licenses",
+      "commercial_use": "DEPENDS_ON_MODEL",
+      "notes": "Local ComfyUI server. Requires COMFYUI_URL plus workflow JSON templates with {{PROMPT}} and {{IMAGE}} placeholders.",
+      "env_vars": [
+        "COMFYUI_URL",
+        "COMFYUI_API_KEY",
+        "COMFYUI_T2V_WORKFLOW",
+        "COMFYUI_I2V_WORKFLOW"
+      ]
+    },
+    {
+      "name": "replicate",
+      "type": "cloud",
+      "modes": [
+        "text_to_video",
+        "image_to_video"
+      ],
+      "resolutions": [
+        "1920x1080",
+        "1080x1920",
+        "1280x720",
+        "720x1280"
+      ],
+      "aspect_ratios": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "duration_limits": {
+        "min": 1.0,
+        "max": 10.0
+      },
+      "estimated_cost_per_second": {
+        "text_to_video": null,
+        "image_to_video": null
+      },
+      "configured": false,
+      "status": "NOT_CONFIGURED",
+      "available": false,
+      "failure_reason": "REPLICATE_API_TOKEN is not set.; REPLICATE_API_TOKEN is not set.",
+      "mode_status": {
+        "text_to_video": {
+          "configured": false,
+          "reason": "REPLICATE_API_TOKEN is not set."
+        },
+        "image_to_video": {
+          "configured": false,
+          "reason": "REPLICATE_API_TOKEN is not set."
+        }
+      },
+      "license": "Commercial SaaS (Replicate); model licenses vary by model",
+      "commercial_use": "CHECK_MODEL_LICENSE",
+      "notes": "Cloud. Set REPLICATE_API_TOKEN and REPLICATE_T2V_MODEL / REPLICATE_I2V_MODEL (owner/name or owner/name:version). Paid per use; explicit approval required.",
+      "env_vars": [
+        "REPLICATE_API_TOKEN",
+        "REPLICATE_T2V_MODEL",
+        "REPLICATE_I2V_MODEL",
+        "REPLICATE_PRICE_PER_SECOND_USD"
+      ]
+    },
+    {
+      "name": "fal",
+      "type": "cloud",
+      "modes": [
+        "text_to_video",
+        "image_to_video"
+      ],
+      "resolutions": [
+        "1920x1080",
+        "1080x1920",
+        "1280x720",
+        "720x1280"
+      ],
+      "aspect_ratios": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "duration_limits": {
+        "min": 1.0,
+        "max": 10.0
+      },
+      "estimated_cost_per_second": {
+        "text_to_video": null,
+        "image_to_video": null
+      },
+      "configured": false,
+      "status": "NOT_CONFIGURED",
+      "available": false,
+      "failure_reason": "FAL_KEY is not set.; FAL_KEY is not set.",
+      "mode_status": {
+        "text_to_video": {
+          "configured": false,
+          "reason": "FAL_KEY is not set."
+        },
+        "image_to_video": {
+          "configured": false,
+          "reason": "FAL_KEY is not set."
+        }
+      },
+      "license": "Commercial SaaS (fal.ai); model licenses vary by model",
+      "commercial_use": "CHECK_MODEL_LICENSE",
+      "notes": "Cloud. Set FAL_KEY and FAL_T2V_MODEL / FAL_I2V_MODEL (e.g. owner/app). Paid per use; explicit approval required.",
+      "env_vars": [
+        "FAL_KEY",
+        "FAL_T2V_MODEL",
+        "FAL_I2V_MODEL",
+        "FAL_PRICE_PER_SECOND_USD"
+      ]
+    }
+  ],
+  "test_assets": {
+    "image1": {
+      "asset_id": "f2c337c3-2bbf-42b4-a084-526b154f7140",
+      "filename": "scene1.png",
+      "media_type": "image",
+      "mime_type": "image/png",
+      "file_size": 4321,
+      "width": 1280,
+      "height": 720,
+      "status": "UPLOADED"
+    },
+    "image2": {
+      "asset_id": "12472d35-4d8d-4ee2-b0e8-b7216e0f90b1",
+      "filename": "scene2.png",
+      "media_type": "image",
+      "mime_type": "image/png",
+      "file_size": 4321,
+      "width": 1280,
+      "height": 720,
+      "status": "UPLOADED"
+    },
+    "voiceover": {
+      "asset_id": "45740e20-6df0-43f4-afee-0dc8bd577848",
+      "filename": "voiceover.wav",
+      "media_type": "audio",
+      "mime_type": "audio/wav",
+      "file_size": 882078,
+      "width": null,
+      "height": null,
+      "status": "UPLOADED"
+    },
+    "music": {
+      "asset_id": "22bedf24-ba11-41e7-9a66-296442940367",
+      "filename": "music.wav",
+      "media_type": "audio",
+      "mime_type": "audio/wav",
+      "file_size": 441078,
+      "width": null,
+      "height": null,
+      "status": "UPLOADED"
+    }
+  }
+}

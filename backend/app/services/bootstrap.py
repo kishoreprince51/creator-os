@@ -6,7 +6,28 @@ from app.services.agent_registry import seed_agents
 from app.services.creator import seed_creator_models
 
 
+def remove_retired_platforms(db: Session):
+    """Remove seed rows for retired platforms. TikTok is not supported."""
+    from app.models import (
+        PlatformPolicySource, PlatformPolicyVersion, PlatformPolicyRule,
+        PlatformExportProfile, PolicyRegistry, ComplianceRule, RenderPlan,
+    )
+    for src in db.query(PlatformPolicySource).filter(PlatformPolicySource.platform.ilike("tiktok")).all():
+        for v in db.query(PlatformPolicyVersion).filter(PlatformPolicyVersion.source_id == src.id).all():
+            db.query(PlatformPolicyRule).filter(PlatformPolicyRule.policy_version_id == v.id).delete(synchronize_session=False)
+            db.delete(v)
+        db.delete(src)
+    for p in db.query(PlatformExportProfile).filter(PlatformExportProfile.destination_platform.ilike("tiktok")).all():
+        if not db.query(RenderPlan).filter(RenderPlan.export_profile_id == p.id).first():
+            db.delete(p)
+    for p in db.query(PolicyRegistry).filter(PolicyRegistry.policy_name == "TikTok Disclosure Policy").all():
+        if not db.query(ComplianceRule).filter(ComplianceRule.policy_id == p.id).first():
+            db.delete(p)
+    db.commit()
+
+
 def bootstrap(db: Session):
+    remove_retired_platforms(db)
     user = db.query(User).filter(User.email == "boss@creatoros.local").first()
     # Preserve existing Boss account; do not create or reset default credentials.
     if user is None:

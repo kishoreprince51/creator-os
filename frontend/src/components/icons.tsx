@@ -50,14 +50,8 @@ export const IconInstagram = ({ className = "h-4 w-4" }: IconProps) => (
     <rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r=".8" fill="currentColor" stroke="none" />
   </svg>
 );
-export const IconTikTok = ({ className = "h-4 w-4" }: IconProps) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-    <path d="M16.6 3c.4 2.3 1.7 3.6 4 3.9v2.9a6.7 6.7 0 0 1-4-1.3v5.9a5.6 5.6 0 1 1-5.6-5.6c.3 0 .6 0 .9.1v3a2.7 2.7 0 1 0 1.9 2.5V3Z" />
-  </svg>
-);
-
-const PLATFORM_ICON = { youtube: IconYouTube, instagram: IconInstagram, tiktok: IconTikTok } as const;
-const PLATFORM_COLOR: Record<string, string> = { youtube: "#ff0033", instagram: "#c13584", tiktok: "#25f4ee" };
+const PLATFORM_ICON = { youtube: IconYouTube, instagram: IconInstagram } as const;
+const PLATFORM_COLOR: Record<string, string> = { youtube: "#ff0033", instagram: "#c13584" };
 export function PlatformMark({ platform, size = 16 }: { platform: string; size?: number }) {
   const Icon = PLATFORM_ICON[platform as keyof typeof PLATFORM_ICON];
   const color = PLATFORM_COLOR[platform] || "var(--text-muted)";

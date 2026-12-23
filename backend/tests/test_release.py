@@ -78,7 +78,7 @@ def test_clearance_end_to_end_and_authorization(boss_client):
 
     wrong_dest = boss_client.post("/api/v1/releases/authorization/check", json={
         "asset_id": "e2e-asset", "asset_version": 1, "checksum": CHECKSUM,
-        "destination": "tiktok", "destination_account_id": "yt-1"})
+        "destination": "instagram", "destination_account_id": "yt-1"})
     assert wrong_dest.json()["authorized"] is False
 
     pkg = boss_client.get(f"/api/v1/releases/clearance/{cid}/evidence")

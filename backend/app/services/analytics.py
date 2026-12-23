@@ -31,8 +31,6 @@ SOURCES = [
      "status": "NOT_CONFIGURED", "notes": "Data latency is commonly 48-72 hours. Scope yt-analytics.readonly."},
     {"platform": "instagram", "api": "Instagram Graph API insights", "docs": "https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-media/insights",
      "status": "NOT_CONFIGURED", "notes": "Professional account required. Data can be delayed up to 48 hours."},
-    {"platform": "tiktok", "api": "TikTok Display API", "docs": "https://developers.tiktok.com/docs/en/display-api-overview",
-     "status": "NOT_CONFIGURED", "notes": "Requires video.list. Some analytics need TikTok API for Business."},
     {"platform": "manual", "api": "CreatorOS manual import", "docs": None,
      "status": "AVAILABLE", "notes": "Authorized CSV or JSON values are stored with MANUAL_IMPORT provenance."},
 ]
@@ -45,10 +43,6 @@ MATRIX = {
     "instagram": {"views": "AVAILABLE", "reach": "AVAILABLE", "likes": "AVAILABLE", "comments": "AVAILABLE",
                   "shares": "AVAILABLE", "saves": "AVAILABLE", "watch_time_seconds": "AVAILABLE_WITH_RESTRICTIONS",
                   "followers_gained": "AVAILABLE_WITH_RESTRICTIONS", "impressions": "NOT_SUPPORTED", "ctr": "NOT_SUPPORTED"},
-    "tiktok": {"views": "AVAILABLE", "likes": "AVAILABLE", "comments": "AVAILABLE", "shares": "AVAILABLE",
-               "reach": "AVAILABLE_WITH_RESTRICTIONS", "watch_time_seconds": "REQUIRES_APP_REVIEW",
-               "avg_view_duration_seconds": "REQUIRES_APP_REVIEW", "saves": "REQUIRES_APP_REVIEW",
-               "followers_gained": "NOT_SUPPORTED", "impressions": "NOT_SUPPORTED", "ctr": "NOT_SUPPORTED"},
 }
 
 

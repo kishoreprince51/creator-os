@@ -13,5 +13,4 @@
     real authorization check.
 
 YouTube needs Google Cloud OAuth consent configuration. Instagram needs a Meta app
-and an Instagram professional account. TikTok needs an approved app and a creator
-account.
+and an Instagram professional account. TikTok is not supported.

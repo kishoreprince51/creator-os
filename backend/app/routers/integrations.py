@@ -5,6 +5,7 @@ from pydantic import BaseModel
 from app.database import get_db
 from app.deps import get_current_user, get_workspace_id, require_boss
 from app.models import IntegrationConnection
+from app.services.integration_registry import list_providers, health_all
 
 router = APIRouter(prefix="/integrations", tags=["integrations"])
 
@@ -39,6 +40,11 @@ def enable_integration(integration_id: str, db: Session = Depends(get_db), works
     i.status = "CONNECTED"
     db.commit()
     return {"id": str(i.id), "enabled": i.enabled, "status": i.status}
+
+
+@router.get("/registry")
+def registry():
+    return {"providers": list_providers(), "health": health_all()}
 
 
 @router.post("/{integration_id}/disable")

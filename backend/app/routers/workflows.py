@@ -74,3 +74,17 @@ def resume_workflow(workflow_id: str, db: Session = Depends(get_db),
     svc.resume_workflow(db, wf)
     db.refresh(wf)
     return svc.workflow_dict(wf)
+
+
+@router.post("/{workflow_id}/stages/{stage_key}/retry")
+def retry_stage(workflow_id: str, stage_key: str, db: Session = Depends(get_db),
+                workspace_id: str = Depends(get_workspace_id), current_user=Depends(require_boss)):
+    wf = svc.get_workflow(db, workspace_id, workflow_id)
+    if not wf:
+        raise HTTPException(404, "workflow not found")
+    ok, msg = svc.retry_stage(db, wf, stage_key)
+    if not ok:
+        raise HTTPException(400, msg)
+    svc.resume_workflow(db, wf)
+    db.refresh(wf)
+    return svc.workflow_dict(wf)

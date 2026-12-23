@@ -19,6 +19,10 @@ from app.models.provenance import (PassportVersion, AssetHashRecord, AssetLineag
 from app.models.release import (ReleaseClearanceRun, ReleaseClearanceItem, ReleaseClearanceDecision, ReleaseClearanceDependency, ReleaseClearanceInvalidation, DestinationClearanceResult, DestinationAccountEligibility, ReleaseApproval, ReleaseException, ReleaseEvidencePackage, ReleaseEvidenceItem, ReleaseAuthorization, ReleaseAuditEvent)
 from app.models.publishing import (PlatformAccount, EncryptedPlatformCredential, OAuthAuthorizationSession, PublishingCampaign, PublishingCampaignDestination, PublishingJob, PublishingJobEvent, PublishingUploadSession, PublishingMetadataSnapshot, PublishingSchedule, PublishingPlatformResult, PublishingVerificationRun, PublishingAuditEvent)
 from app.models.workflow import WorkflowRun, WorkflowStage
+from app.models.video_ai import (CharacterBible, SceneBible, DirectorProject, VideoShot, VideoEngineJob)
+from app.models.pipeline import ProductionPipelineRun
+from app.models.automation import (AutomationPolicy, AutomationCycle, MemoryRecord, BossReport, ContentCalendarEntry, AutomationSchedule)
+from app.models.video_engine import VideoJob
 from app.models.analytics import (AnalyticsCollectionJob, AnalyticsMetricObservation, ContentPerformanceFeature, PerformanceBaseline, ContentExperiment, ExperimentVariant, ExperimentObservation, ExperimentResult, PerformanceRecommendation, AnalyticsLearningRecord, AnalyticsForecastRun, AnalyticsForecastPrediction, AnalyticsReport, AnalyticsAlert, AnalyticsAuditEvent)
 
 __all__ = [

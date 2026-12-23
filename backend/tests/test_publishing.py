@@ -47,7 +47,7 @@ def _seed(checksum):
                                     assessment_status="PASS"))
         db.add(ProductionRenderQAReport(id=uuid.uuid4(), render_job_id=uuid.uuid4(), output_checksum=checksum,
                                         final_status="PASS"))
-        for platform in ("youtube", "tiktok"):
+        for platform in ("youtube", "instagram"):
             db.add(DestinationAccountEligibility(id=uuid.uuid4(), workspace_id=ws.id, platform=platform,
                                                  account_id=f"{platform}-acct", authorization_status="AUTHORIZED",
                                                  api_access_status="AVAILABLE"))
@@ -124,11 +124,11 @@ def test_mocked_failure_is_independent_and_checksum_blocks(boss_client, monkeypa
     cid = _approved_clearance(boss_client, checksum)
     db = SessionLocal()
     try:
-        acct = str(db.query(PlatformAccount).filter(PlatformAccount.platform == "tiktok").first().id)
+        acct = str(db.query(PlatformAccount).filter(PlatformAccount.platform == "instagram").first().id)
     finally:
         db.close()
-    monkeypatch.setitem(pub.ADAPTERS, "tiktok", FakeAdapter(ok=False))
-    camp = _campaign(boss_client, checksum, cid, acct, platform="tiktok")
+    monkeypatch.setitem(pub.ADAPTERS, "instagram", FakeAdapter(ok=False))
+    camp = _campaign(boss_client, checksum, cid, acct, platform="instagram")
     boss_client.post(f"/api/v1/publishing/campaigns/{camp['id']}/approve")
     sub = boss_client.post(f"/api/v1/publishing/campaigns/{camp['id']}/submit")
     assert sub.json()["jobs"][0]["state"] == "BLOCKED"

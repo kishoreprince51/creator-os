@@ -9,7 +9,8 @@ from app.database import engine, Base, SessionLocal
 from app.models import *  # noqa
 from app.services.bootstrap import bootstrap
 import app.services.executors  # noqa: F401 register task executors
-from app.routers import auth, dashboard, projects, agents, tasks, approvals, notifications, audit, integrations, budget, settings as settings_router, manager, research, media, creator, editor, compliance, safety, model_intelligence, script_intelligence, production, assembly, provenance, moderation, release, publishing, analytics, exports, workflows
+from app.services.integration_registry import register_defaults
+from app.routers import auth, dashboard, projects, agents, tasks, approvals, notifications, audit, integrations, budget, settings as settings_router, manager, research, media, media_discovery, media_quality, creator, editor, compliance, safety, model_intelligence, script_intelligence, production, assembly, provenance, moderation, release, publishing, analytics, exports, workflows, video_ai, video_production, automation, video_engine
 
 
 @asynccontextmanager
@@ -32,9 +33,46 @@ async def lifespan(app: FastAPI):
     db = SessionLocal()
     try:
         bootstrap(db)
+        register_defaults()
+        # Mark workflows left RUNNING by a previous process as interrupted so the Boss can resume them.
+        try:
+            from app.services.workflow import recover_interrupted_workflows
+            recover_interrupted_workflows(db)
+        except Exception:
+            pass
+        try:
+            from app.services.autonomous_pipeline import recover_interrupted_cycles
+            recover_interrupted_cycles(db)
+        except Exception:
+            pass
+        try:
+            from app.services.video_jobs import recover_interrupted_video_jobs
+            recover_interrupted_video_jobs(db)
+        except Exception:
+            pass
     finally:
         db.close()
+
+    # Optional durable automation scheduler loop. Off by default so tests and
+    # single-shot deployments do not start background work unexpectedly.
+    import os as _os, threading as _threading, time as _time
+    stop_event = _threading.Event()
+    if _os.getenv("AUTOMATION_SCHEDULER_ENABLED", "false").lower() in ("1", "true", "yes"):
+        def _loop():
+            from app.services.autonomous_pipeline import tick_scheduler
+            interval = max(15, int(_os.getenv("AUTOMATION_TICK_SECONDS", "60")))
+            while not stop_event.is_set():
+                s = SessionLocal()
+                try:
+                    tick_scheduler(s)
+                except Exception:
+                    pass
+                finally:
+                    s.close()
+                stop_event.wait(interval)
+        _threading.Thread(target=_loop, daemon=True, name="automation-scheduler").start()
     yield
+    stop_event.set()
 
 
 app = FastAPI(title=settings.APP_NAME, version="1.0.0", lifespan=lifespan)
@@ -74,6 +112,8 @@ app.include_router(settings_router.router, prefix=API)
 app.include_router(manager.router, prefix=API)
 app.include_router(research.router, prefix=API)
 app.include_router(media.router, prefix=API)
+app.include_router(media_discovery.router, prefix=API)
+app.include_router(media_quality.router, prefix=API)
 app.include_router(creator.router, prefix=API)
 app.include_router(editor.router, prefix=API)
 app.include_router(compliance.router, prefix=API)
@@ -89,6 +129,10 @@ app.include_router(publishing.router, prefix=API)
 app.include_router(analytics.router, prefix=API)
 app.include_router(exports.router, prefix=API)
 app.include_router(workflows.router, prefix=API)
+app.include_router(video_ai.router, prefix=API)
+app.include_router(video_production.router, prefix=API)
+app.include_router(automation.router, prefix=API)
+app.include_router(video_engine.router, prefix=API)
 
 
 

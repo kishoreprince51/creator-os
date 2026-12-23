@@ -1,4 +1,5 @@
 "use client";
+
 import { ReactNode } from "react";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -30,7 +31,7 @@ export function Stat({ label, value, hint, tone = "default" }: {
   );
 }
 
-const STATUS_TONES: Record<string, string> = {
+export const STATUS_TONES: Record<string, string> = {
   SUCCEEDED: "chip-ok", COMPLETED: "chip-ok", ACTIVE: "chip-ok", CONNECTED: "chip-ok",
   PUBLISHED: "chip-ok", PASS: "chip-ok", APPROVED: "chip-ok", HEALTHY: "chip-ok",
   RUNNING: "chip-info", PLANNING: "chip-info", PUBLISHING: "chip-info", UPLOADING: "chip-info",
@@ -101,7 +102,8 @@ export function PageHeader({ title, subtitle, children }: { title: string; subti
 }
 
 export function Tabs<T extends string>({ tabs, value, onChange, className = "" }: {
-  tabs: { key: T; label: string; count?: number }[]; value: T; onChange: (v: T) => void; className?: string;
+  tabs: { key: T; label: string; count?: number }[];
+  value: T; onChange: (v: T) => void; className?: string;
 }) {
   return (
     <div className={`flex flex-wrap gap-1 rounded-xl border p-1 ${className}`} role="tablist"
@@ -132,7 +134,7 @@ export function Drawer({ open, onClose, title, subtitle, children }: {
             <h2 className="text-[15px] font-semibold tracking-tight">{title}</h2>
             {subtitle && <p className="mt-0.5 text-[12px] muted">{subtitle}</p>}
           </div>
-          <button className="btn btn-ghost btn-sm" onClick={onClose} type="button" aria-label="Close">✕</button>
+          <button className="btn btn-btn-sm" onClick={onClose} type="button" aria-label="Close">✕</button>
         </header>
         <div className="flex-1 overflow-y-auto p-5">{children}</div>
       </aside>

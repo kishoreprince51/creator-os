@@ -112,7 +112,7 @@ def test_stale_and_unverified_policy(boss_client):
     assert run.json()["decision"] == "PASS"
     gate = boss_client.post("/api/v1/moderation/gate/check",
                             json={"project_id": "p12", "asset_id": "stale-asset", "checksum": "different",
-                                  "destination": "tiktok", "passport_id": cp["id"]})
+                                  "destination": "instagram", "passport_id": cp["id"]})
     assert gate.json()["publishing_allowed"] is False
     assert "STALE_MODERATION_CHECKSUM" in gate.json()["reasons"]
     assert "PLATFORM_POLICY_UNVERIFIED" in gate.json()["reasons"]

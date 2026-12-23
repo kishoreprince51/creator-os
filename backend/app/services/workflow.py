@@ -12,6 +12,7 @@ import os
 import re
 import shutil
 import threading
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
@@ -47,6 +48,11 @@ STAGES: List[Dict[str, Any]] = [
     {"key": "approval", "name": "Boss approval", "agent_key": "manager"},
     {"key": "publish", "name": "Publishing", "agent_key": "publishing"},
 ]
+
+STAGE_RETRIES = int(os.getenv("WORKFLOW_STAGE_RETRIES", "1"))
+STAGE_RETRY_BACKOFF = float(os.getenv("WORKFLOW_RETRY_BACKOFF", "0.2"))
+# Only transient execution errors are retried. Policy/config/approval blocks are not.
+RETRYABLE_CODES = {"EXECUTION_ERROR", "TIMEOUT"}
 
 LANGUAGES = {"hindi": "hi", "tamil": "ta", "telugu": "te", "english": "en", "spanish": "es"}
 CONTENT_TYPES = [
@@ -242,10 +248,16 @@ def run_workflow(db: Session, wf: WorkflowRun) -> WorkflowRun:
         stage.started_at = stage.started_at or now()
         db.commit()
         _stage_task(db, stage, "RUNNING")
-        try:
-            ok, output, code, message = _EXECUTORS[stage.stage_key](db, wf, stage, caps)
-        except Exception as exc:  # a real failure, recorded as one
-            ok, output, code, message = False, {"error": str(exc)[:800]}, "EXECUTION_ERROR", str(exc)[:800]
+        attempts = 0
+        while True:
+            try:
+                ok, output, code, message = _EXECUTORS[stage.stage_key](db, wf, stage, caps)
+            except Exception as exc:  # a real failure, recorded as one
+                ok, output, code, message = False, {"error": str(exc)[:800]}, "EXECUTION_ERROR", str(exc)[:800]
+            if ok or code not in RETRYABLE_CODES or attempts >= STAGE_RETRIES:
+                break
+            attempts += 1
+            time.sleep(STAGE_RETRY_BACKOFF * attempts)
         stage.output = output or {}
         stage.progress = 100 if ok else stage.progress
         stage.completed_at = now()
@@ -533,9 +545,18 @@ def _stage_publish(db, wf, stage, caps):
     if not accounts:
         return False, {"connected_accounts": 0}, "NOT_CONFIGURED", \
             "No social account is connected. Connect Instagram or YouTube in Control Centre, then resume."
-    approved = db.query(Approval).filter(Approval.workspace_id == wf.workspace_id,
-                                          Approval.approval_type == "PUBLISHING").order_by(
-        Approval.created_at.desc()).first()
+    approval_stage = _stage_by_key(wf, "approval")
+    approval_id = (approval_stage.output or {}).get("approval_id") if approval_stage else None
+    approved = None
+    if approval_id:
+        approved = db.query(Approval).filter(Approval.id == approval_id,
+                                              Approval.workspace_id == wf.workspace_id).first()
+    if approved is None:
+        # Never reuse an approval that belongs to a different workflow.
+        candidates = db.query(Approval).filter(Approval.workspace_id == wf.workspace_id,
+                                                Approval.approval_type == "PUBLISHING").order_by(
+            Approval.created_at.desc()).all()
+        approved = next((a for a in candidates if str((a.payload or {}).get("workflow_id")) == str(wf.id)), None)
     if not approved or approved.status != "APPROVED":
         return False, {"approval": approved.status if approved else None}, "APPROVAL_REQUIRED", \
             "Boss approval is required before publishing."
@@ -595,3 +616,46 @@ def resume_workflow(db: Session, wf: WorkflowRun) -> WorkflowRun:
     wf.blockers = []
     db.commit()
     return run_workflow(db, wf)
+
+
+def retry_stage(db: Session, wf: WorkflowRun, stage_key: str) -> Tuple[bool, str]:
+    """Reset one failed/blocked stage so resume re-runs it (and later stages)."""
+    stage = _stage_by_key(wf, stage_key)
+    if not stage:
+        return False, "stage not found"
+    if stage.status not in ("FAILED", "BLOCKED"):
+        return False, f"stage is {stage.status}, not FAILED or BLOCKED"
+    stage.status = "PENDING"
+    stage.error_code = None
+    stage.error_message = None
+    stage.progress = 0
+    db.commit()
+    return True, "stage reset"
+
+
+def recover_interrupted_workflows(db: Session) -> Dict[str, Any]:
+    """Mark workflows interrupted by an application restart so they can resume.
+
+    A stage left in RUNNING after a restart cannot still be running. It becomes
+    FAILED with APP_RESTART and the workflow becomes INTERRUPTED. The Boss can
+    call resume to continue idempotently from that stage.
+    """
+    interrupted = 0
+    runs = db.query(WorkflowRun).filter(WorkflowRun.status == "RUNNING").all()
+    for wf in runs:
+        changed = False
+        for stage in wf.stages:
+            if stage.status == "RUNNING":
+                stage.status = "FAILED"
+                stage.error_code = "APP_RESTART"
+                stage.error_message = "Application restarted while this stage was running."
+                changed = True
+        if changed:
+            wf.status = "INTERRUPTED"
+            wf.blockers = [{"stage": wf.current_stage, "reason": "Application restarted.", "code": "APP_RESTART"}]
+            interrupted += 1
+            db.add(TaskEvent(task_id=wf.parent_task_id, event_type="INTERRUPTED", actor_type="manager",
+                             message="Workflow interrupted by application restart")) if wf.parent_task_id else None
+    if interrupted:
+        db.commit()
+    return {"interrupted": interrupted}

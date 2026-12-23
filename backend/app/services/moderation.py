@@ -91,7 +91,6 @@ def _seed_platform_sources(db):
     for platform, title, url in [
         ("youtube", "YouTube Community Guidelines", "https://www.youtube.com/howyoutubeworks/policies/community-guidelines/"),
         ("instagram", "Instagram Community Guidelines", "https://help.instagram.com/477434105621119"),
-        ("tiktok", "TikTok Community Guidelines", "https://www.tiktok.com/community-guidelines/en/"),
     ]:
         src = PlatformPolicySource(id=new_uuid(), platform=platform, policy_title=title,
                                     official_source_url=url, retrieval_status="NOT_VERIFIED")

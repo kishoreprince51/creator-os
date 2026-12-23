@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: str = ""
     ANTHROPIC_API_KEY: str = ""
     GITHUB_TOKEN: str = ""
+    LANGFUSE_PUBLIC_KEY: str = ""
+    LANGFUSE_SECRET_KEY: str = ""
+    LANGFUSE_HOST: str = "http://localhost:3000"
+    OTEL_ENABLED: bool = False
     S3_ENDPOINT: str = ""
     S3_BUCKET: str = ""
     S3_ACCESS_KEY: str = ""

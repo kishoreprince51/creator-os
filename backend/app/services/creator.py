@@ -1,5 +1,6 @@
 import uuid
 import json
+import re
 from datetime import datetime
 from sqlalchemy.orm import Session
 
@@ -70,12 +71,28 @@ def create_project(db: Session, workspace_id: str, data: dict) -> CreativeProjec
     return cp
 
 
+def _as_dict(data, title: str = "") -> dict:
+    """The local model can return a JSON array instead of an object. Keep the
+    content usable and never crash on a non-object answer."""
+    if isinstance(data, dict):
+        return data
+    if isinstance(data, list):
+        parts = []
+        for item in data:
+            if isinstance(item, dict):
+                parts.append(str(item.get("narration") or item.get("text") or item.get("content") or ""))
+            elif isinstance(item, str):
+                parts.append(item)
+        return {"title": title, "sections": data, "narration": " ".join(p for p in parts if p).strip()}
+    return {"title": title, "raw": data}
+
+
 def generate_brief(db: Session, cp: CreativeProject, research_report_ids=None) -> CreativeBrief:
     prompt = f"""Create a structured creative brief as JSON for a video about: {cp.topic}.
 Objective: {cp.objective}. Audience: {cp.audience}. Tone: {cp.tone}. Duration: {cp.target_duration} seconds. Aspect: {cp.aspect_ratio}.
 Return JSON with keys: suggested_title, alternative_titles, opening_hook, core_message, main_narrative, closing, call_to_action, visual_direction, narration_direction, audio_direction, known_limitations."""
     try:
-        data = generate_json(prompt, max_tokens=1500)
+        data = _as_dict(generate_json(prompt, max_tokens=1500), cp.title)
     except Exception as e:
         data = {"error": str(e)}
     brief = CreativeBrief(id=new_uuid(), creative_project_id=cp.id, brief_version=1,
@@ -99,7 +116,7 @@ def generate_script(db: Session, cp: CreativeProject, brief: CreativeBrief, styl
 Brief: {json.dumps(bc)[:2000]}.
 Return JSON with keys: title, hook, introduction, main_content (array of sections), supporting_examples (array), conclusion, call_to_action, narration (full narration text), visual_directions (array), evidence_notes."""
     try:
-        data = generate_json(prompt, max_tokens=1100, retries=0)
+        data = _as_dict(generate_json(prompt, max_tokens=1100, retries=0), cp.title)
     except Exception:
         # The model can answer as plain text even when it cannot finish a large
         # JSON object. Ask for the narration alone and keep it as real output.
@@ -121,6 +138,24 @@ Return JSON with keys: title, hook, introduction, main_content (array of section
     return script
 
 
+def _parse_duration(value, default: float = 5.0) -> float:
+    """Convert model output such as "3s", "1.5 min" or 5 into seconds."""
+    if isinstance(value, bool):
+        return default
+    if isinstance(value, (int, float)):
+        return float(value)
+    if not value:
+        return default
+    text = str(value).strip().lower()
+    nums = re.findall(r"\d+(?:\.\d+)?", text)
+    if not nums:
+        return default
+    seconds = float(nums[0])
+    if "min" in text:
+        seconds *= 60
+    return seconds
+
+
 def generate_storyboard(db: Session, cp: CreativeProject, script: Script) -> Storyboard:
     sc = script.content or {}
     prompt = f"""Create a storyboard as JSON array of scenes for script: {json.dumps(sc)[:3000]}.
@@ -129,7 +164,13 @@ Target duration {cp.target_duration}s. Return JSON object with key "scenes": arr
         data = generate_json(prompt)
     except Exception as e:
         data = {"scenes": []}
-    scenes = data.get("scenes", []) if isinstance(data, dict) else []
+    if isinstance(data, list):
+        scenes = data
+    elif isinstance(data, dict):
+        scenes = data.get("scenes", [])
+    else:
+        scenes = []
+    scenes = [s for s in scenes if isinstance(s, dict)]
     sb = Storyboard(id=new_uuid(), creative_project_id=cp.id, version=1, title=f"Storyboard for {cp.title}", status="DRAFT")
     db.add(sb); db.commit(); db.refresh(sb)
     for i, s in enumerate(scenes, 1):
@@ -138,7 +179,7 @@ Target duration {cp.target_duration}s. Return JSON object with key "scenes": arr
             title=s.get("title"), narration=s.get("narration"),
             visual_description=s.get("visual_description"),
             camera_direction=s.get("camera_direction"), lighting=s.get("lighting"),
-            duration=s.get("duration", 5), generation_prompt=s.get("generation_prompt"),
+            duration=_parse_duration(s.get("duration")), generation_prompt=s.get("generation_prompt"),
             negative_prompt=s.get("negative_prompt"), status="DRAFT",
         ))
     db.commit()

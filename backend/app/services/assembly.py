@@ -30,7 +30,6 @@ def ensure_profiles(db: Session, workspace_id: str):
         ("Instagram Reels", "instagram_reels", "9:16", "1080x1920", 30, "libx264", "aac"),
         ("Instagram Square", "instagram", "1:1", "1080x1080", 30, "libx264", "aac"),
         ("Facebook Video", "facebook", "16:9", "1920x1080", 30, "libx264", "aac"),
-        ("TikTok", "tiktok", "9:16", "1080x1920", 30, "libx264", "aac"),
     ]
     for name, target, aspect, res, fps, vcodec, acodec in profiles:
         db.add(PlatformExportProfile(id=new_uuid(), workspace_id=workspace_id, profile_name=name,

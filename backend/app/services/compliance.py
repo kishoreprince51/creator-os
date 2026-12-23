@@ -53,7 +53,7 @@ def ensure_seed(db: Session, workspace_id: str):
         db.commit()
     # Platform policies
     if not db.query(PolicyRegistry).filter(PolicyRegistry.policy_type == "PLATFORM").first():
-        platforms = ["YouTube", "Instagram", "Facebook", "TikTok", "X"]
+        platforms = ["YouTube", "Instagram", "Facebook", "X"]
         for pl in platforms:
             db.add(PolicyRegistry(id=new_uuid(), policy_name=f"{pl} Disclosure Policy", policy_type="PLATFORM",
                                  jurisdiction="GLOBAL", source_url=None, version="unverified", last_verified_at=None,

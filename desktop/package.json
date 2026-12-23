@@ -1,0 +1,32 @@
+{
+  "name": "creator-os-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Windows desktop shell for Creator OS",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^32.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "local.creatoros.desktop",
+    "productName": "Creator OS",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "package.json"],
+    "win": { "target": ["nsis"] },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "extraResources": [
+      { "from": "../frontend/.next", "to": "frontend/.next" },
+      { "from": "../frontend/public", "to": "frontend/public" }
+    ]
+  }
+}

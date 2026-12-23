@@ -110,6 +110,39 @@ def test_capabilities_report_is_measured(boss_client):
         assert isinstance(body[key]["available"], bool)
 
 
+def test_publish_stage_does_not_reuse_another_workflow_approval(boss_client):
+    from app.models import Approval, PlatformAccount, Workspace
+    from app.models.base import new_uuid
+    db = SessionLocal()
+    try:
+        ws = db.query(Workspace).first()
+        wf = wf_service.start_workflow(db, str(ws.id), "Create a short about approvals",
+                                       actor_id=None, auto_start=False)
+        db.add(PlatformAccount(id=new_uuid(), workspace_id=ws.id, platform="youtube",
+                               platform_account_id="yt-test", display_name="YouTube test",
+                               connection_status="CONNECTED", account_type="test",
+                               capability_status="TEST_ONLY"))
+        db.add(Approval(id=new_uuid(), workspace_id=ws.id, approval_type="PUBLISHING",
+                        status="APPROVED", requested_by="test",
+                        payload={"workflow_id": "another-workflow"}))
+        db.commit()
+        db.refresh(wf)
+        stage = wf_service._stage_by_key(wf, "publish")
+        ok, out, code, message = wf_service._stage_publish(db, wf, stage, {})
+        assert ok is False
+        assert code == "APPROVAL_REQUIRED", (code, message)
+        # An approval that belongs to this workflow is accepted by the approval gate.
+        db.add(Approval(id=new_uuid(), workspace_id=ws.id, approval_type="PUBLISHING",
+                        status="APPROVED", requested_by="test",
+                        payload={"workflow_id": str(wf.id)}))
+        db.commit()
+        ok2, out2, code2, message2 = wf_service._stage_publish(db, wf, stage, {})
+        assert ok2 is False
+        assert code2 == "NOT_CONFIGURED", (code2, message2)
+    finally:
+        db.close()
+
+
 def test_resume_keeps_stage_history(boss_client, monkeypatch):
     _patch_stages(monkeypatch, lambda key: (False, {}, "NOT_CONFIGURED", f"{key} missing"))
     r = boss_client.post("/api/v1/workflows", json={"instruction": "Create a reel", "auto_start": False})

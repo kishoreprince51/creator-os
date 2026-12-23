@@ -115,7 +115,7 @@ def overview(db: Session = Depends(get_db), workspace_id: str = Depends(get_work
 
 @router.get("/platforms")
 def platforms(db: Session = Depends(get_db), workspace_id: str = Depends(get_workspace_id)):
-    return [svc.platform_view(db, workspace_id, p) for p in ("youtube", "instagram", "tiktok")]
+    return [svc.platform_view(db, workspace_id, p) for p in ("youtube", "instagram")]
 
 
 @router.get("/platforms/{platform}")

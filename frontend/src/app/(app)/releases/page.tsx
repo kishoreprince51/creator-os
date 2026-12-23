@@ -77,7 +77,7 @@ export default function ReleasesPage() {
           <input className="border rounded px-2 py-1 w-full" placeholder="SHA-256 checksum" value={form.checksum} onChange={(e) => setForm({ ...form, checksum: e.target.value })} />
           <input className="border rounded px-2 py-1 w-full" placeholder="Destination account ID" value={form.account} onChange={(e) => setForm({ ...form, account: e.target.value })} />
           <select className="border rounded px-2 py-1 w-full" value={form.destination} onChange={(e) => setForm({ ...form, destination: e.target.value })}>
-            {["youtube", "instagram", "tiktok"].map((p) => <option key={p}>{p}</option>)}
+            {["youtube", "instagram"].map((p) => <option key={p}>{p}</option>)}
           </select>
           <button className="border rounded px-3 py-1" disabled={busy || !form.asset_id || !form.checksum || !form.account} onClick={evaluate}>Evaluate</button>
         </div>
